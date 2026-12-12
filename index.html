@@ -42,6 +42,12 @@
       100% { opacity: 0; transform: translateY(-14px) scale(0.97); }
     }
     .toast-anim { animation: floatUp 2.6s ease forwards; }
+    @keyframes rainbowSpin {
+      0% { filter: hue-rotate(0deg) drop-shadow(0 0 8px rgba(244,114,182,0.85)); }
+      50% { filter: hue-rotate(180deg) drop-shadow(0 0 12px rgba(56,189,248,0.9)); }
+      100% { filter: hue-rotate(360deg) drop-shadow(0 0 8px rgba(244,114,182,0.85)); }
+    }
+    .rainbow-pet { animation: rainbowSpin 3s linear infinite; }
   </style>
 </head>
 <body class="relative w-screen h-screen overflow-hidden">
@@ -194,6 +200,7 @@ const GameConfig = {
     { Id: "StarterMeadow", Name: "Стартовая поляна", Order: 1, UnlockCoins: 0, UnlockRebirth: 0, bgTop: "#134e4a", bgBottom: "#064e3b", ground: "#10b981", accent: "#34d399" },
     { Id: "CrystalCanyon", Name: "Кристальный каньон", Order: 2, UnlockCoins: 1500, UnlockRebirth: 0, bgTop: "#1e1b4b", bgBottom: "#312e81", ground: "#6366f1", accent: "#38bdf8" },
     { Id: "GoldenCitadel", Name: "Золотая цитадель", Order: 3, UnlockCoins: 15000, UnlockRebirth: 1, bgTop: "#451a03", bgBottom: "#78350f", ground: "#d97706", accent: "#fde047" },
+    { Id: "CosmicGalaxy", Name: "Космическая галактика", Order: 4, UnlockCoins: 60000, UnlockRebirth: 2, bgTop: "#090d2e", bgBottom: "#1e0b36", ground: "#7c3aed", accent: "#e879f9" },
   ],
   Nodes: [
     { id: "MeadowTree_1", name: "Изумрудное дерево", emoji: "🌳", ZoneId: "StarterMeadow", Reward: 15, Cooldown: 1.5, x: 0.22, y: 0.42 },
@@ -210,6 +217,11 @@ const GameConfig = {
     { id: "GoldenRelic_2", name: "Королевский обелиск", emoji: "👑", ZoneId: "GoldenCitadel", Reward: 250, Cooldown: 2.0, x: 0.76, y: 0.40 },
     { id: "CosmicVault_1", name: "Космическое хранилище", emoji: "🌟", ZoneId: "GoldenCitadel", Reward: 400, Cooldown: 3.0, x: 0.26, y: 0.72 },
     { id: "CosmicVault_2", name: "Сейф Цитадели", emoji: "🛸", ZoneId: "GoldenCitadel", Reward: 400, Cooldown: 3.0, x: 0.75, y: 0.70 },
+
+    { id: "CosmicMeteor_1", name: "Астероид гемов", emoji: "☄️", ZoneId: "CosmicGalaxy", Reward: 900, Cooldown: 2.2, x: 0.22, y: 0.38 },
+    { id: "CosmicMeteor_2", name: "Звёздная пыль", emoji: "🌠", ZoneId: "CosmicGalaxy", Reward: 950, Cooldown: 2.2, x: 0.78, y: 0.40 },
+    { id: "CosmicPortal_1", name: "Туманность", emoji: "🌌", ZoneId: "CosmicGalaxy", Reward: 1500, Cooldown: 3.0, x: 0.26, y: 0.72 },
+    { id: "CosmicPortal_2", name: "Ядро Галактики", emoji: "🪐", ZoneId: "CosmicGalaxy", Reward: 1600, Cooldown: 3.0, x: 0.75, y: 0.70 },
   ],
   Skins: [
     { Id: "Default", Name: "Стандартный", PriceCoins: 0, PriceGems: 0, TintColor: [255, 255, 255] },
@@ -324,6 +336,15 @@ const GameConfig = {
         { PetId: "LegendaryDragon", Weight: 15, ChanceText: "15%" },
         { PetId: "MechaGolem", Weight: 5, ChanceText: "5%" },
       ]
+    },
+    {
+      Id: "GalaxyEgg", Name: "Галактическое яйцо", Emoji: "🪐", PriceCoins: 120000,
+      Pool: [
+        { PetId: "CosmicBunny", Weight: 35, ChanceText: "35%" },
+        { PetId: "CrystalShark", Weight: 30, ChanceText: "30%" },
+        { PetId: "ShadowWolf", Weight: 20, ChanceText: "20%" },
+        { PetId: "MechaGolem", Weight: 15, ChanceText: "15%" },
+      ]
     }
   ],
   QuestsPool: [
@@ -353,6 +374,31 @@ const GameConfig = {
     { Key: "DoubleLuck", Name: "Везунчик (x2 Удача)", Desc: "Повышает шанс редких питомцев и мутаций", PriceCoins: 7500, Icon: "🍀" },
     { Key: "AutoHatch", Name: "Авто-открытие (x10)", Desc: "Открывает до 10 яиц одним нажатием", PriceCoins: 10000, Icon: "⚡" },
   ]
+};
+
+// Generate Rainbow_ tier for all 9 base species (obtained via Merge 3 Void -> 1 Rainbow)
+const BASE_PET_SPECIES = ["CommonSlime", "RareFox", "CosmicBunny", "CyberCat", "FirePhoenix", "CrystalShark", "LegendaryDragon", "ShadowWolf", "MechaGolem"];
+for (const sp of BASE_PET_SPECIES) {
+  const base = GameConfig.Pets[sp];
+  if (base) {
+    const shortName = base.Name.split(" ").slice(-1)[0];
+    GameConfig.Pets["Rainbow_" + sp] = {
+      Id: "Rainbow_" + sp,
+      Name: "Радужный " + shortName,
+      Rarity: "Радужный",
+      Multiplier: Number((base.Multiplier * 3.0).toFixed(2)),
+      Asset: base.Asset,
+      Color: "#f472b6",
+      isRainbow: true,
+    };
+  }
+}
+
+const BOSS_CONFIG = {
+  StarterMeadow: { name: "Лесной Голем-Кристалл", emoji: "💎", maxHp: 1000, coins: 1500, gems: 12 },
+  CrystalCanyon: { name: "Аметистовый Титан", emoji: "🔮", maxHp: 5000, coins: 6000, gems: 20 },
+  GoldenCitadel: { name: "Золотой Страж", emoji: "👑", maxHp: 20000, coins: 25000, gems: 30 },
+  CosmicGalaxy: { name: "Галактический Пожиратель", emoji: "🪐", maxHp: 60000, coins: 80000, gems: 45 },
 };
 
 // ===================== CHARACTER MANIFEST (31 parts + 4 hats) =====================
@@ -767,6 +813,107 @@ function applyRemoteSnapshot(id, msg) {
   }
 }
 
+// Co-op Boss & Meteor Shower state
+const worldBosses = {}; // zoneId -> { uid, hp, maxHp, spawnedAt, defeatedAt, lastHitBy }
+const claimedBossUids = new Set();
+const activeMeteors = {}; // id -> { id, zone, x, y, gems, coins, emoji, expiresAt }
+const seenGiftIds = new Set();
+let nextMeteorAutoAt = performance.now() + 22000;
+let nextBossAutoAt = performance.now() + 12000;
+
+function ensureLocalBoss(zoneId) {
+  const cfg = BOSS_CONFIG[zoneId] || BOSS_CONFIG.StarterMeadow;
+  const b = worldBosses[zoneId];
+  const now = Date.now();
+  if (!b || (b.defeatedAt && now - b.defeatedAt > 30000)) {
+    const nb = { uid: "b_" + now + "_" + Math.random().toString(36).slice(2, 6), hp: cfg.maxHp, maxHp: cfg.maxHp, spawnedAt: now, defeatedAt: 0, lastHitBy: "" };
+    worldBosses[zoneId] = nb;
+    if (p2pRoomCode) {
+      fetch(`${FB_DB_URL}/rooms/${p2pRoomCode}/boss/${zoneId}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(nb),
+      }).catch(() => {});
+    }
+  }
+}
+
+function applyRemoteBoss(subPath, data) {
+  if (!data && subPath === "/") return;
+  if (subPath === "/boss" || subPath === "/") {
+    if (data && typeof data === "object") {
+      for (const [zid, b] of Object.entries(data)) {
+        if (b && typeof b === "object") handleBossSync(zid, b);
+      }
+    }
+  } else {
+    const zid = subPath.replace(/^\/boss\//, "").split("/")[0];
+    if (zid && data && typeof data === "object") handleBossSync(zid, data);
+  }
+}
+
+function handleBossSync(zid, b) {
+  worldBosses[zid] = b;
+  if (b.hp <= 0 && b.uid && !claimedBossUids.has(b.uid)) {
+    claimedBossUids.add(b.uid);
+    if (zid === state.currentZone) {
+      const cfg = BOSS_CONFIG[zid] || BOSS_CONFIG.StarterMeadow;
+      const bonusCoins = Math.round(cfg.coins * getRebirthMult(state.rebirth));
+      state.coins += bonusCoins;
+      state.gems += cfg.gems;
+      state.treats += 1;
+      SFX.hatch();
+      saveState();
+      updateHUD();
+      showToast(`💥 Босс побеждён! +${fmt(bonusCoins)} 🪙 +${cfg.gems} 💎 +1 🍬`, "gold");
+      try { confetti({ particleCount: 80, spread: 80, origin: { y: 0.5 } }); } catch (e) {}
+    }
+  }
+}
+
+function applyRemoteGifts(giftId, data) {
+  const processOne = (gid, g) => {
+    if (!g || !gid || seenGiftIds.has(gid)) return;
+    if (g.to !== currentAccount) return;
+    seenGiftIds.add(gid);
+    const cfg = GameConfig.Pets[g.petId];
+    if (cfg) {
+      state.inventory.pets.push(g.petId);
+      SFX.hatch();
+      saveState();
+      updateHUD();
+      if (activeModal === "pets") renderModal();
+      showToast(`🎁 ${g.from || "Друг"} подарил вам: ${cfg.Name}!`, "gold");
+      try { confetti({ particleCount: 60, spread: 70, origin: { y: 0.6 } }); } catch (e) {}
+    }
+    if (p2pRoomCode) {
+      fetch(`${FB_DB_URL}/rooms/${p2pRoomCode}/gifts/${gid}.json`, { method: "DELETE" }).catch(() => {});
+    }
+  };
+  if (!giftId) {
+    if (data && typeof data === "object") {
+      for (const [gid, g] of Object.entries(data)) processOne(gid, g);
+    }
+  } else {
+    processOne(giftId, data);
+  }
+}
+
+function applyRemoteMeteors(mId, data) {
+  const nowMs = Date.now();
+  if (!mId) {
+    if (data && typeof data === "object") {
+      for (const [id, m] of Object.entries(data)) {
+        if (m && m.expiresAt > nowMs) activeMeteors[id] = m;
+        else delete activeMeteors[id];
+      }
+    }
+  } else {
+    if (data && data.expiresAt > nowMs) activeMeteors[mId] = data;
+    else delete activeMeteors[mId];
+  }
+}
+
 function closeP2PRoom() {
   const oldCode = p2pRoomCode;
   if (fbSource) {
@@ -806,13 +953,21 @@ function connectFirebaseRoom(code) {
         const d = parsed.data;
         if (p === "/") {
           if (d && typeof d === "object") {
+            if (d.boss) applyRemoteBoss("/boss", d.boss);
+            if (d.gifts) applyRemoteGifts(null, d.gifts);
+            if (d.meteors) applyRemoteMeteors(null, d.meteors);
             for (const [pid, pdata] of Object.entries(d)) {
+              if (pid === "boss" || pid === "gifts" || pid === "meteors") continue;
               applyRemoteSnapshot(pid, pdata);
             }
           }
         } else {
-          const pid = p.replace(/^\//, "").split("/")[0];
-          if (pid) applyRemoteSnapshot(pid, d);
+          const parts = p.replace(/^\//, "").split("/");
+          const top = parts[0];
+          if (top === "boss") { applyRemoteBoss(p, d); return; }
+          if (top === "gifts") { applyRemoteGifts(parts[1] || null, d); return; }
+          if (top === "meteors") { applyRemoteMeteors(parts[1] || null, d); return; }
+          if (top) applyRemoteSnapshot(top, d);
         }
       } catch (e) {}
     };
@@ -929,7 +1084,8 @@ window.addEventListener("keydown", (e) => {
     triggerJump();
   }
   if (k === "e" || k === "у") {
-    if (nearestNode) gatherNode(nearestNode);
+    if (nearestBoss) hitBoss();
+    else if (nearestNode) gatherNode(nearestNode);
   }
 });
 window.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; });
@@ -954,7 +1110,8 @@ document.querySelectorAll(".touch-dir").forEach(btn => {
 });
 document.getElementById("btnTouchJump").addEventListener("click", triggerJump);
 document.getElementById("btnGatherPrompt").addEventListener("click", () => {
-  if (nearestNode) gatherNode(nearestNode);
+  if (nearestBoss) hitBoss();
+  else if (nearestNode) gatherNode(nearestNode);
 });
 
 // Click/tap on canvas to move toward or gather clicked node
@@ -964,6 +1121,29 @@ canvas.addEventListener("pointerdown", (e) => {
   const px = e.clientX - rect.left;
   const py = e.clientY - rect.top;
   const w = rect.width, h = rect.height;
+
+  // Check if clicked on an active Meteor in current zone
+  for (const m of Object.values(activeMeteors)) {
+    if (m.zone !== state.currentZone || m.expiresAt < Date.now()) continue;
+    if (Math.hypot(px - m.x * w, py - m.y * h) < 42) {
+      const dist = Math.hypot((player.x - m.x) * w, (player.y - m.y) * h);
+      if (dist < 85) collectMeteor(m);
+      else { player.targetX = m.x; player.targetY = m.y; player.targetNode = null; }
+      return;
+    }
+  }
+
+  // Check if clicked on active World Boss in current zone
+  const boss = worldBosses[state.currentZone];
+  if (boss && boss.hp > 0) {
+    const bx = 0.50 * w, by = 0.34 * h;
+    if (Math.hypot(px - bx, py - by) < 58) {
+      const dist = Math.hypot((player.x - 0.50) * w, (player.y - 0.34) * h);
+      if (dist < 135) hitBoss();
+      else { player.targetX = 0.50; player.targetY = 0.38; player.targetNode = null; }
+      return;
+    }
+  }
 
   // Check if clicked directly on a resource node in current zone
   const zoneNodes = GameConfig.Nodes.filter(n => n.ZoneId === state.currentZone);
@@ -1019,6 +1199,100 @@ function gatherNode(node) {
   });
   saveState();
   updateHUD();
+}
+
+let nearestBoss = false;
+let lastBossHitAt = 0;
+
+function hitBoss() {
+  const nowMs = Date.now();
+  if (nowMs - lastBossHitAt < 450) return;
+  const zid = state.currentZone;
+  const b = worldBosses[zid];
+  if (!b || b.hp <= 0) return;
+  lastBossHitAt = nowMs;
+
+  const dmg = Math.max(25, Math.round(25 * getTotalCoinsMultiplier()));
+  b.hp = Math.max(0, b.hp - dmg);
+  b.lastHitBy = currentAccount;
+  if (b.hp === 0) b.defeatedAt = nowMs;
+
+  const coinHit = Math.max(5, Math.round(12 * getTotalCoinsMultiplier()));
+  state.coins += coinHit;
+  SFX.gather();
+
+  const w = window.innerWidth, h = window.innerHeight;
+  floatingTexts.push({
+    x: 0.50 * w + (Math.random() - 0.5) * 40,
+    y: 0.34 * h - 34,
+    text: `💥 -${fmt(dmg)} HP (+${fmt(coinHit)} 🪙)`,
+    color: "#fb7185",
+    born: performance.now(),
+  });
+
+  if (b.hp === 0) {
+    handleBossSync(zid, b);
+  } else {
+    saveState();
+    updateHUD();
+  }
+
+  if (p2pRoomCode) {
+    fetch(`${FB_DB_URL}/rooms/${p2pRoomCode}/boss/${zid}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(b),
+    }).catch(() => {});
+  }
+}
+
+function spawnMeteorShower(manual = false) {
+  const nowMs = Date.now();
+  const zid = state.currentZone;
+  const emojis = ["🌠", "⭐", "💎"];
+  for (let i = 0; i < 4; i++) {
+    const id = "m_" + nowMs + "_" + i + "_" + Math.random().toString(36).slice(2, 5);
+    const m = {
+      id,
+      zone: zid,
+      x: Number((0.14 + Math.random() * 0.72).toFixed(3)),
+      y: Number((0.26 + Math.random() * 0.52).toFixed(3)),
+      gems: 2 + Math.floor(Math.random() * 4),
+      coins: Math.round(80 * getTotalCoinsMultiplier()),
+      emoji: emojis[i % emojis.length],
+      expiresAt: nowMs + 11000,
+    };
+    activeMeteors[id] = m;
+    if (p2pRoomCode) {
+      fetch(`${FB_DB_URL}/rooms/${p2pRoomCode}/meteors/${id}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(m),
+      }).catch(() => {});
+    }
+  }
+  showToast(manual ? "🌠 Звездопад начался! Собирай звёзды!" : "🌠 На поляну падают звёзды!", "gold");
+}
+
+function collectMeteor(m) {
+  if (!activeMeteors[m.id]) return;
+  delete activeMeteors[m.id];
+  state.gems += m.gems;
+  state.coins += m.coins;
+  SFX.hatch();
+  const w = window.innerWidth, h = window.innerHeight;
+  floatingTexts.push({
+    x: m.x * w,
+    y: m.y * h - 24,
+    text: `🌠 +${m.gems} 💎 +${fmt(m.coins)} 🪙`,
+    color: "#38bdf8",
+    born: performance.now(),
+  });
+  saveState();
+  updateHUD();
+  if (p2pRoomCode) {
+    fetch(`${FB_DB_URL}/rooms/${p2pRoomCode}/meteors/${m.id}.json`, { method: "DELETE" }).catch(() => {});
+  }
 }
 
 // ===================== RENDER LOOP =====================
@@ -1087,7 +1361,31 @@ function update(dt, now) {
   petTrail.unshift({ x: player.x * w, y: player.y * h });
   if (petTrail.length > 90) petTrail.pop();
 
-  // Nearest node check
+  // Auto-spawn Boss & Meteor Shower timers
+  if (now > nextBossAutoAt) {
+    nextBossAutoAt = now + 15000;
+    ensureLocalBoss(state.currentZone);
+  }
+  if (now > nextMeteorAutoAt) {
+    nextMeteorAutoAt = now + 45000;
+    spawnMeteorShower(false);
+  }
+
+  // Auto-collect nearby meteors & prune expired
+  const nowMs = Date.now();
+  for (const [mid, m] of Object.entries(activeMeteors)) {
+    if (m.expiresAt < nowMs) { delete activeMeteors[mid]; continue; }
+    if (m.zone === state.currentZone) {
+      const md = Math.hypot((player.x - m.x) * w, (player.y - m.y) * h);
+      if (md < 52) collectMeteor(m);
+    }
+  }
+
+  // Nearest Boss & Node check
+  const curBoss = worldBosses[state.currentZone];
+  const bossDist = (curBoss && curBoss.hp > 0) ? Math.hypot((player.x - 0.50) * w, (player.y - 0.34) * h) : 9999;
+  nearestBoss = bossDist < 135;
+
   const zoneNodes = GameConfig.Nodes.filter(n => n.ZoneId === state.currentZone);
   let best = null, bestDist = 115;
   for (const n of zoneNodes) {
@@ -1096,7 +1394,11 @@ function update(dt, now) {
   }
   nearestNode = best;
   const promptBtn = document.getElementById("btnGatherPrompt");
-  if (nearestNode && (nodeCooldowns[nearestNode.id] || 0) <= now) {
+  if (nearestBoss) {
+    promptBtn.querySelector("span").textContent = "💥 Ударить Босса";
+    promptBtn.classList.remove("hidden");
+  } else if (nearestNode && (nodeCooldowns[nearestNode.id] || 0) <= now) {
+    promptBtn.querySelector("span").textContent = "⛏️ Собрать";
     promptBtn.classList.remove("hidden");
   } else {
     promptBtn.classList.add("hidden");
@@ -1176,6 +1478,76 @@ function render(now) {
   ctx.fill();
   ctx.restore();
 
+  // Starfield for CosmicGalaxy
+  if (state.currentZone === "CosmicGalaxy") {
+    ctx.save();
+    for (let i = 0; i < 45; i++) {
+      const sx = ((i * 197) % 100) / 100 * w;
+      const sy = ((i * 313) % 100) / 100 * h;
+      const alpha = 0.25 + 0.55 * Math.abs(Math.sin(now / 600 + i));
+      ctx.fillStyle = `rgba(255,255,255,${alpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, (i % 3) + 1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Draw World Boss
+  const activeBoss = worldBosses[state.currentZone];
+  if (activeBoss && activeBoss.hp > 0) {
+    const bCfg = BOSS_CONFIG[state.currentZone] || BOSS_CONFIG.StarterMeadow;
+    const bx = 0.50 * w, by = 0.34 * h;
+    const bob = Math.sin(now / 260) * 5;
+    ctx.save();
+    ctx.fillStyle = nearestBoss ? "rgba(251, 113, 133, 0.32)" : "rgba(225, 29, 72, 0.18)";
+    ctx.strokeStyle = "#fb7185";
+    ctx.lineWidth = nearestBoss ? 3.5 : 2;
+    ctx.beginPath();
+    ctx.ellipse(bx, by + 26, 54, 20, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.font = "54px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(bCfg.emoji, bx, by - 4 + bob);
+
+    // HP Bar
+    const hpW = 140, hpH = 10;
+    const hpPct = Math.max(0, Math.min(1, activeBoss.hp / activeBoss.maxHp));
+    ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+    ctx.beginPath();
+    ctx.roundRect(bx - hpW / 2, by - 52, hpW, hpH, 5);
+    ctx.fill();
+    ctx.fillStyle = "#f43f5e";
+    ctx.beginPath();
+    ctx.roundRect(bx - hpW / 2 + 1, by - 51, Math.max(0, (hpW - 2) * hpPct), hpH - 2, 4);
+    ctx.fill();
+
+    ctx.font = "800 11px Inter, sans-serif";
+    ctx.fillStyle = "#fecdd3";
+    ctx.fillText(`${bCfg.name} (${fmt(activeBoss.hp)}/${fmt(activeBoss.maxHp)})`, bx, by - 62);
+    ctx.restore();
+  }
+
+  // Draw Falling Meteors / Stars
+  for (const m of Object.values(activeMeteors)) {
+    if (m.zone !== state.currentZone || m.expiresAt < Date.now()) continue;
+    const mx = m.x * w, my = m.y * h;
+    const pulse = 1 + Math.sin(now / 150) * 0.14;
+    ctx.save();
+    ctx.fillStyle = "rgba(56, 189, 248, 0.25)";
+    ctx.beginPath();
+    ctx.arc(mx, my, 24 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.font = "34px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(m.emoji, mx, my + Math.sin(now / 180) * 4);
+    ctx.restore();
+  }
+
   // Draw Resource Nodes
   const zoneNodes = GameConfig.Nodes.filter(n => n.ZoneId === state.currentZone);
   for (const n of zoneNodes) {
@@ -1236,6 +1608,13 @@ function render(now) {
     ctx.beginPath();
     ctx.ellipse(px, py + 24, 20, 7, 0, 0, Math.PI * 2);
     ctx.fill();
+    if (cfg.isRainbow) {
+      ctx.strokeStyle = `hsl(${(now / 8) % 360}, 95%, 65%)`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(px, py, 28, 0, Math.PI * 2);
+      ctx.stroke();
+    }
     if (im && im.width) {
       ctx.drawImage(im, px - 26, py - 26, 52, 52);
     }
@@ -1567,20 +1946,25 @@ function renderModal() {
           <button onclick="buyTreat()" class="btn-pop px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold">+1 🍬 (${GameConfig.PetCare.TreatCostCoins} 🪙)</button>
         </div>
       </div>
-      <div class="flex justify-end">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs text-slate-300 font-semibold">Собери <b>3 одинаковых</b> питомца для слияния в более редкого!</div>
         <button onclick="equipBestPets()" class="btn-pop px-3.5 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-extrabold">Надеть лучших</button>
       </div>
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">`;
 
+    const friendList = Object.values(remotePlayers);
     const ownedIds = Object.keys(counts).sort((a, b) => (GameConfig.Pets[b]?.Multiplier || 0) - (GameConfig.Pets[a]?.Multiplier || 0));
     for (const pid of ownedIds) {
       const cfg = GameConfig.Pets[pid];
       if (!cfg) continue;
       const owned = counts[pid];
       const eq = eqCounts[pid] || 0;
+      const nextTierId = getNextMergePetId(pid);
+      const canMerge = owned >= 3 && !!nextTierId;
+      const canGift = p2pRoomCode && friendList.length > 0 && state.inventory.pets.length > 1;
       html += `
         <div class="p-3 rounded-2xl bg-white/5 border ${eq > 0 ? "border-emerald-400/60 bg-emerald-500/10" : "border-white/10"} flex flex-col items-center text-center gap-1.5">
-          <img src="${ASSETS.pets[cfg.Asset]}" alt="${cfg.Name}" class="w-16 h-16 object-contain" />
+          <img src="${ASSETS.pets[cfg.Asset]}" alt="${cfg.Name}" class="w-16 h-16 object-contain ${cfg.isRainbow ? "rainbow-pet" : ""}" />
           <div class="text-xs font-extrabold text-white leading-tight">${cfg.Name}</div>
           <div class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/10" style="color:${cfg.Color}">${cfg.Rarity} • x${cfg.Multiplier}</div>
           <div class="text-[11px] text-slate-300">Есть: ${owned} • Надето: ${eq}</div>
@@ -1588,6 +1972,8 @@ function renderModal() {
             ${eq < owned ? `<button onclick="equipPet('${pid}')" class="btn-pop flex-1 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-extrabold text-[11px]">Надеть</button>` : ""}
             ${eq > 0 ? `<button onclick="unequipPet('${pid}')" class="btn-pop flex-1 py-1.5 rounded-lg bg-rose-500/80 text-white font-extrabold text-[11px]">Снять</button>` : ""}
           </div>
+          ${canMerge ? `<button onclick="mergePet('${pid}')" class="btn-pop w-full py-1.5 rounded-lg bg-gradient-to-r from-fuchsia-500 to-amber-400 text-slate-950 font-extrabold text-[11px]">✨ Слить 3 → 1</button>` : ""}
+          ${canGift ? `<button onclick="giftPetPrompt('${pid}')" class="btn-pop w-full py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/40 text-cyan-200 font-bold text-[11px]">🎁 Подарить</button>` : ""}
         </div>`;
     }
     html += `</div>`;
@@ -1760,7 +2146,7 @@ function renderModal() {
                 </div>
                 <button onclick="leaveWifiRoom()" class="btn-pop px-3.5 py-2 rounded-xl bg-rose-500/80 text-white text-xs font-extrabold">Выйти</button>
               </div>
-              <div class="text-[11px] text-slate-400">Отправлено: ${fbSentCount} • Получено: ${fbRecvCount} • Версия: v3.0 (Firebase)</div>
+              <div class="text-[11px] text-slate-400">Отправлено: ${fbSentCount} • Получено: ${fbRecvCount} • Версия: v4.0 (Firebase)</div>
             </div>
           ` : `
             <div class="flex flex-col sm:flex-row gap-2">
@@ -1771,7 +2157,7 @@ function renderModal() {
               </div>
             </div>
           `}
-          ${onlineList.length ? `<div class="text-xs text-emerald-300 font-bold">Игроки в комнате: ${onlineList.map(p => `${p.username} (${GameConfig.Zones.find(z => z.Id === p.zone)?.Name || "Поляна"})`).join(", ")}</div>` : `<div class="text-[11px] text-slate-400">Версия клиента: v3.0 (Firebase)</div>`}
+          ${onlineList.length ? `<div class="text-xs text-emerald-300 font-bold">Игроки в комнате: ${onlineList.map(p => `${p.username} (${GameConfig.Zones.find(z => z.Id === p.zone)?.Name || "Поляна"})`).join(", ")}</div>` : `<div class="text-[11px] text-slate-400">Версия клиента: v4.0 (Firebase)</div>`}
         </div>
 
         <details class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
@@ -1784,13 +2170,49 @@ function renderModal() {
       </div>`;
   }
   else if (activeModal === "chat") {
-    modalTitle.textContent = "💬 Быстрый чат";
+    modalTitle.textContent = "💬 Чат и События";
     let html = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">`;
     for (const msg of GameConfig.QuickChat) {
       html += `<button onclick="sendQuickChat('${msg.replace(/'/g, "\\'")}')" class="btn-pop p-3.5 rounded-2xl bg-white/5 hover:bg-white/15 border border-white/10 text-left font-bold text-sm text-white">${msg}</button>`;
     }
-    html += `</div>`;
+    html += `</div>
+      <div class="pt-3 border-t border-white/10 space-y-2">
+        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Мини-игры и Босс на поляне</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button onclick="triggerBossNow()" class="btn-pop p-3.5 rounded-2xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-left font-extrabold text-sm text-rose-200">💥 Призвать Босса</button>
+          <button onclick="triggerMeteorsNow()" class="btn-pop p-3.5 rounded-2xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/40 text-left font-extrabold text-sm text-cyan-200">🌠 Запустить Звездопад</button>
+        </div>
+      </div>`;
     modalBody.innerHTML = html;
+  }
+  else if (activeModal === "gift") {
+    const pid = window._giftingPetId;
+    const cfg = GameConfig.Pets[pid];
+    const friends = Object.values(remotePlayers);
+    modalTitle.textContent = "🎁 Подарить питомца";
+    if (!cfg || !friends.length) {
+      modalBody.innerHTML = `<div class="text-sm text-slate-300">Нет доступных друзей в комнате.</div>`;
+    } else {
+      modalBody.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center gap-3 p-3 rounded-2xl bg-white/5 border border-white/10">
+            <img src="${ASSETS.pets[cfg.Asset]}" class="w-14 h-14 object-contain ${cfg.isRainbow ? "rainbow-pet" : ""}" alt="${cfg.Name}" />
+            <div>
+              <div class="font-extrabold text-white">${cfg.Name}</div>
+              <div class="text-xs font-bold" style="color:${cfg.Color}">${cfg.Rarity} • x${cfg.Multiplier}</div>
+            </div>
+          </div>
+          <div class="text-xs text-slate-300 font-semibold">Выберите друга в комнате, которому хотите подарить:</div>
+          <div class="space-y-2">
+            ${friends.map(f => `
+              <button onclick="sendPetGift('${pid}', '${(f.username || "Игрок").replace(/'/g, "\\'")}')" class="btn-pop w-full p-3 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 flex items-center justify-between text-white font-extrabold text-sm">
+                <span>👤 ${f.username || "Игрок"}</span>
+                <span class="text-xs text-emerald-300">Отправить 🎁</span>
+              </button>
+            `).join("")}
+          </div>
+        </div>`;
+    }
   }
 }
 
@@ -1895,6 +2317,94 @@ window.unequipPet = (pid) => {
   if (idx !== -1) state.equipped.pets.splice(idx, 1);
   saveState(); updateHUD(); renderModal();
 };
+function getNextMergePetId(pid) {
+  if (pid.startsWith("Rainbow_")) return null;
+  if (pid.startsWith("Void_")) return "Rainbow_" + pid.slice(5);
+  if (pid.startsWith("Gold_")) return "Void_" + pid.slice(5);
+  if (pid.startsWith("Frost_")) return "Gold_" + pid.slice(6);
+  return "Frost_" + pid;
+}
+
+window.mergePet = (pid) => {
+  const nextId = getNextMergePetId(pid);
+  if (!nextId || !GameConfig.Pets[nextId]) return;
+  const count = state.inventory.pets.filter(x => x === pid).length;
+  if (count < 3) { SFX.error(); showToast("Нужно 3 одинаковых питомца!", "warn"); return; }
+  for (let i = 0; i < 3; i++) {
+    const idx = state.inventory.pets.indexOf(pid);
+    if (idx !== -1) state.inventory.pets.splice(idx, 1);
+  }
+  // Ensure equipped count doesn't exceed remaining owned count
+  const remOwned = state.inventory.pets.filter(x => x === pid).length;
+  let eqCount = state.equipped.pets.filter(x => x === pid).length;
+  while (eqCount > remOwned) {
+    const eIdx = state.equipped.pets.indexOf(pid);
+    if (eIdx !== -1) state.equipped.pets.splice(eIdx, 1);
+    eqCount--;
+  }
+  state.inventory.pets.push(nextId);
+  const newCfg = GameConfig.Pets[nextId];
+  SFX.hatch();
+  saveState();
+  updateHUD();
+  renderModal();
+  showToast(`✨ Слияние! Получен: ${newCfg.Name} (x${newCfg.Multiplier})`, "gold");
+  try { confetti({ particleCount: 80, spread: 75, origin: { y: 0.55 } }); } catch (e) {}
+};
+
+window.giftPetPrompt = (pid) => {
+  window._giftingPetId = pid;
+  openModal("gift");
+};
+
+window.sendPetGift = (pid, targetUsername) => {
+  if (!p2pRoomCode) { SFX.error(); showToast("Войдите в онлайн-комнату!", "warn"); return; }
+  if (state.inventory.pets.length <= 1) { SFX.error(); showToast("Нельзя отдать последнего питомца!", "warn"); return; }
+  const idx = state.inventory.pets.indexOf(pid);
+  if (idx === -1) return;
+  state.inventory.pets.splice(idx, 1);
+  const remOwned = state.inventory.pets.filter(x => x === pid).length;
+  let eqCount = state.equipped.pets.filter(x => x === pid).length;
+  while (eqCount > remOwned) {
+    const eIdx = state.equipped.pets.indexOf(pid);
+    if (eIdx !== -1) state.equipped.pets.splice(eIdx, 1);
+    eqCount--;
+  }
+  const giftId = "g_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+  const giftObj = { from: currentAccount, to: targetUsername, petId: pid, ts: Date.now() };
+  fetch(`${FB_DB_URL}/rooms/${p2pRoomCode}/gifts/${giftId}.json`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(giftObj),
+  }).catch(() => {});
+  SFX.buy();
+  saveState();
+  updateHUD();
+  openModal("pets");
+  showToast(`🎁 Подарок отправлен игроку ${targetUsername}!`, "good");
+};
+
+window.triggerBossNow = () => {
+  const b = worldBosses[state.currentZone];
+  if (b && b.hp > 0) {
+    closeModal();
+    showToast("💥 Босс уже на поляне сверху! Подойди и бей!", "info");
+    return;
+  }
+  if (worldBosses[state.currentZone]) worldBosses[state.currentZone].defeatedAt = 0;
+  worldBosses[state.currentZone] = null;
+  ensureLocalBoss(state.currentZone);
+  closeModal();
+  SFX.hatch();
+  showToast("💥 Босс-Кристалл появился на поляне!", "gold");
+};
+
+window.triggerMeteorsNow = () => {
+  spawnMeteorShower(true);
+  closeModal();
+  SFX.care();
+};
+
 window.equipBestPets = () => {
   const max = getMaxPetSlots();
   const sorted = [...state.inventory.pets].sort((a, b) => (GameConfig.Pets[b]?.Multiplier || 0) - (GameConfig.Pets[a]?.Multiplier || 0));
