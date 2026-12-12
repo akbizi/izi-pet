@@ -6,7 +6,6 @@
   <title>iZi Pet Simulator — Web Edition</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mqtt@5.14.0/dist/mqtt.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -460,15 +459,29 @@ function loadAccountState(username) {
 
 let state = loadAccountState(currentAccount);
 
+function fbSafeKey(name) {
+  return encodeURIComponent(name).replace(/[.#$[\]]/g, "_");
+}
+
 function saveState() {
+  let prevPin = "";
   try {
     localStorage.setItem(ACTIVE_ACC_KEY, currentAccount);
     const allRaw = localStorage.getItem(ACCOUNTS_KEY);
     const all = allRaw ? JSON.parse(allRaw) : {};
-    const prevPin = all[currentAccount]?.pin || "";
+    prevPin = all[currentAccount]?.pin || "";
     all[currentAccount] = { pin: prevPin, state };
     localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(all));
   } catch (e) {}
+  if (currentAccount && currentAccount !== "Гость") {
+    try {
+      fetch(`${FB_DB_URL}/accounts/${fbSafeKey(currentAccount)}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin: prevPin, state }),
+      }).catch(() => {});
+    } catch (e) {}
+  }
   if (wsConn && wsConn.readyState === 1) {
     try { wsConn.send(JSON.stringify({ type: "save", username: currentAccount, state })); } catch (e) {}
   }
@@ -716,137 +729,125 @@ function connectWebSocket(url) {
   }
 }
 
-// ===================== ONLINE ROOMS (MQTT over WSS v2.4) =====================
-const MQTT_BROKERS = [
-  { name: "EMQX", url: "wss://broker.emqx.io:8084/mqtt" },
-  { name: "HiveMQ", url: "wss://broker.hivemq.com:8884/mqtt" },
-];
-let mqttClient = null;
-let mqttBrokerIdx = 0;
+// ===================== ONLINE ROOMS (Firebase Realtime Database v3.0) =====================
+const FB_DB_URL = "https://izi-pet-default-rtdb.firebaseio.com";
+let fbSource = null;
 let p2pRoomCode = "";
 let p2pStatus = "";
-let mqttTopic = "";
-let mqttSentCount = 0;
-let mqttRecvCount = 0;
+let fbSentCount = 0;
+let fbRecvCount = 0;
+let fbInFlight = false;
+
+function applyRemoteSnapshot(id, msg) {
+  if (!id || id === clientId) return;
+  if (!msg) {
+    if (remotePlayers[id]) {
+      delete remotePlayers[id];
+      updateHUD();
+      if (activeModal === "online") renderModal();
+    }
+    return;
+  }
+  if (msg.ts && (Date.now() - msg.ts > 15000)) return; // ignore old stale records
+  const prev = remotePlayers[id];
+  const isNew = !prev;
+  remotePlayers[id] = {
+    ...msg,
+    id,
+    x: prev ? prev.x : msg.x,
+    y: prev ? prev.y : msg.y,
+    targetX: msg.x,
+    targetY: msg.y,
+    lastSeen: performance.now(),
+  };
+  if (isNew) {
+    showToast(`👋 ${msg.username || "Игрок"} зашёл в комнату!`, "good");
+    updateHUD();
+    if (activeModal === "online") renderModal();
+  }
+}
 
 function closeP2PRoom() {
-  if (mqttClient) {
+  const oldCode = p2pRoomCode;
+  if (fbSource) {
+    try { fbSource.close(); } catch (e) {}
+    fbSource = null;
+  }
+  if (oldCode) {
     try {
-      if (mqttTopic && mqttClient.connected) {
-        mqttClient.publish(mqttTopic, JSON.stringify({ type: "leave", id: clientId }), { qos: 0 });
-      }
-      mqttClient.end(true);
+      fetch(`${FB_DB_URL}/rooms/${oldCode}/${clientId}.json`, { method: "DELETE", keepalive: true }).catch(() => {});
     } catch (e) {}
-    mqttClient = null;
   }
   p2pRoomCode = "";
   p2pStatus = "";
-  mqttTopic = "";
-  mqttSentCount = 0;
-  mqttRecvCount = 0;
+  fbSentCount = 0;
+  fbRecvCount = 0;
+  fbInFlight = false;
   if (activeModal === "online") renderModal();
 }
 
-function connectMqttRoom(code, brokerIdx = 0) {
-  if (typeof mqtt === "undefined") {
-    SFX.error(); showToast("Библиотека связи ещё загружается", "warn"); return;
-  }
+function connectFirebaseRoom(code) {
   closeP2PRoom();
-  mqttBrokerIdx = brokerIdx % MQTT_BROKERS.length;
   p2pRoomCode = code;
-  mqttTopic = `izi-pet-sim/v1/room/${code}`;
-  const broker = MQTT_BROKERS[mqttBrokerIdx];
-  p2pStatus = `⏳ Подключение к ${broker.name} (комната ${code})...`;
+  p2pStatus = `⏳ Подключение к комнате ${code}...`;
   if (activeModal === "online") renderModal();
 
-  let connectedOnce = false;
   try {
-    const client = mqtt.connect(broker.url, {
-      clientId: "izi_" + clientId + "_" + Math.floor(Math.random() * 10000),
-      clean: true,
-      keepalive: 30,
-      connectTimeout: 8000,
-      reconnectPeriod: 3000,
-      protocolVersion: 4,
-    });
-    mqttClient = client;
+    const url = `${FB_DB_URL}/rooms/${code}.json`;
+    const es = new EventSource(url);
+    fbSource = es;
 
-    const fallbackTimer = setTimeout(() => {
-      if (!connectedOnce && brokerIdx + 1 < MQTT_BROKERS.length && mqttClient === client) {
-        try { client.end(true); } catch (e) {}
-        connectMqttRoom(code, brokerIdx + 1);
-      }
-    }, 8500);
-
-    client.on("connect", () => {
-      if (mqttClient !== client) return;
-      connectedOnce = true;
-      clearTimeout(fallbackTimer);
-      client.subscribe(mqttTopic, { qos: 0 }, (err) => {
-        if (mqttClient !== client) return;
-        if (!err) {
-          p2pStatus = `🟢 Вы в комнате ${code} (${broker.name})`;
-          showToast(`Комната ${code} (${broker.name}) активна!`, "good");
-          // Immediately announce presence
-          lastBroadcastAt = 0;
-          lastHeartbeatAt = 0;
-        } else {
-          p2pStatus = `⚠️ Ошибка подписки: ${err.message || "retry"}`;
-        }
-        if (activeModal === "online") renderModal();
-      });
-    });
-
-    const textDecoder = new TextDecoder();
-    client.on("message", (_topic, payload) => {
+    const handleEvent = (ev) => {
       try {
-        const rawStr = typeof payload === "string" ? payload : textDecoder.decode(payload);
-        const msg = JSON.parse(rawStr);
-        if (!msg || msg.id === clientId) return;
-        mqttRecvCount += 1;
-        if (msg.type === "state" && msg.id) {
-          const prev = remotePlayers[msg.id];
-          const isNew = !prev;
-          remotePlayers[msg.id] = {
-            ...msg,
-            x: prev ? prev.x : msg.x,
-            y: prev ? prev.y : msg.y,
-            targetX: msg.x,
-            targetY: msg.y,
-            lastSeen: performance.now(),
-          };
-          if (isNew) {
-            showToast(`👋 ${msg.username || "Игрок"} зашёл в комнату!`, "good");
-            updateHUD();
-            if (activeModal === "online") renderModal();
+        const parsed = JSON.parse(ev.data);
+        if (!parsed) return;
+        fbRecvCount += 1;
+        const p = parsed.path || "/";
+        const d = parsed.data;
+        if (p === "/") {
+          if (d && typeof d === "object") {
+            for (const [pid, pdata] of Object.entries(d)) {
+              applyRemoteSnapshot(pid, pdata);
+            }
           }
-        } else if (msg.type === "leave" && msg.id) {
-          delete remotePlayers[msg.id];
-          updateHUD();
-          if (activeModal === "online") renderModal();
+        } else {
+          const pid = p.replace(/^\//, "").split("/")[0];
+          if (pid) applyRemoteSnapshot(pid, d);
         }
       } catch (e) {}
-    });
+    };
 
-    client.on("error", (err) => {
-      if (mqttClient !== client) return;
-      if (!connectedOnce && brokerIdx + 1 < MQTT_BROKERS.length) {
-        clearTimeout(fallbackTimer);
-        try { client.end(true); } catch (e) {}
-        connectMqttRoom(code, brokerIdx + 1);
-      } else if (!connectedOnce) {
-        p2pStatus = `❌ Нет связи (${err?.message || "network"})`;
-        if (activeModal === "online") renderModal();
-      }
-    });
+    es.onopen = () => {
+      if (fbSource !== es) return;
+      p2pStatus = `🟢 Вы в комнате ${code}!`;
+      showToast(`Комната ${code} активна!`, "good");
+      lastBroadcastAt = 0;
+      lastHeartbeatAt = 0;
+      if (activeModal === "online") renderModal();
+    };
+    es.addEventListener("put", handleEvent);
+    es.addEventListener("patch", handleEvent);
+    es.onerror = () => {
+      if (fbSource !== es) return;
+      p2pStatus = `⚠️ Переподключение к комнате ${code}...`;
+      if (activeModal === "online") renderModal();
+    };
   } catch (e) {
-    p2pStatus = "❌ Ошибка подключения";
+    p2pStatus = "❌ Ошибка подключения к базе";
   }
 }
+
+window.addEventListener("beforeunload", () => {
+  if (p2pRoomCode) {
+    try {
+      fetch(`${FB_DB_URL}/rooms/${p2pRoomCode}/${clientId}.json`, { method: "DELETE", keepalive: true }).catch(() => {});
+    } catch (e) {}
+  }
+});
 
 window.createWifiRoom = () => {
   const code = String(Math.floor(1000 + Math.random() * 9000));
-  connectMqttRoom(code, mqttBrokerIdx);
+  connectFirebaseRoom(code);
 };
 
 window.joinWifiRoom = () => {
@@ -854,12 +855,7 @@ window.joinWifiRoom = () => {
   if (!/^\d{4}$/.test(code)) {
     SFX.error(); showToast("Введите 4-значный код комнаты!", "warn"); return;
   }
-  connectMqttRoom(code, mqttBrokerIdx);
-};
-
-window.switchMqttBroker = () => {
-  if (!p2pRoomCode) return;
-  connectMqttRoom(p2pRoomCode, (mqttBrokerIdx + 1) % MQTT_BROKERS.length);
+  connectFirebaseRoom(code);
 };
 
 window.leaveWifiRoom = closeP2PRoom;
@@ -895,11 +891,17 @@ function broadcastMyPresence(now) {
   };
   if (bc) { try { bc.postMessage(payload); } catch (e) {} }
   if (wsConn && wsConn.readyState === 1) { try { wsConn.send(JSON.stringify(payload)); } catch (e) {} }
-  if (mqttClient && mqttClient.connected && mqttTopic) {
-    try {
-      mqttClient.publish(mqttTopic, JSON.stringify(payload), { qos: 0 });
-      mqttSentCount += 1;
-    } catch (e) {}
+  if (p2pRoomCode && !fbInFlight) {
+    fbInFlight = true;
+    const fbPayload = { ...payload, ts: Date.now() };
+    fetch(`${FB_DB_URL}/rooms/${p2pRoomCode}/${clientId}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(fbPayload),
+    })
+      .then((res) => { if (res.ok) fbSentCount += 1; })
+      .catch(() => {})
+      .finally(() => { fbInFlight = false; });
   }
 }
 
@@ -1756,12 +1758,9 @@ function renderModal() {
                   <div class="text-xs text-slate-300 font-semibold">${p2pStatus || "Комната активна"}</div>
                   <div class="text-lg font-black tracking-widest text-amber-300">Код: ${p2pRoomCode}</div>
                 </div>
-                <div class="flex gap-1.5">
-                  <button onclick="switchMqttBroker()" class="btn-pop px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold">Сменить сервер</button>
-                  <button onclick="leaveWifiRoom()" class="btn-pop px-3.5 py-2 rounded-xl bg-rose-500/80 text-white text-xs font-extrabold">Выйти</button>
-                </div>
+                <button onclick="leaveWifiRoom()" class="btn-pop px-3.5 py-2 rounded-xl bg-rose-500/80 text-white text-xs font-extrabold">Выйти</button>
               </div>
-              <div class="text-[11px] text-slate-400">Отправлено: ${mqttSentCount} • Получено: ${mqttRecvCount} • Версия: v2.4</div>
+              <div class="text-[11px] text-slate-400">Отправлено: ${fbSentCount} • Получено: ${fbRecvCount} • Версия: v3.0 (Firebase)</div>
             </div>
           ` : `
             <div class="flex flex-col sm:flex-row gap-2">
@@ -1772,7 +1771,7 @@ function renderModal() {
               </div>
             </div>
           `}
-          ${onlineList.length ? `<div class="text-xs text-emerald-300 font-bold">Игроки в комнате: ${onlineList.map(p => `${p.username} (${GameConfig.Zones.find(z => z.Id === p.zone)?.Name || "Поляна"})`).join(", ")}</div>` : `<div class="text-[11px] text-slate-400">Версия клиента: v2.4</div>`}
+          ${onlineList.length ? `<div class="text-xs text-emerald-300 font-bold">Игроки в комнате: ${onlineList.map(p => `${p.username} (${GameConfig.Zones.find(z => z.Id === p.zone)?.Name || "Поляна"})`).join(", ")}</div>` : `<div class="text-[11px] text-slate-400">Версия клиента: v3.0 (Firebase)</div>`}
         </div>
 
         <details class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
@@ -2006,10 +2005,29 @@ window.buyBoost1H = () => {
   SFX.buy(); saveState(); updateHUD(); renderModal();
   showToast("Буст x2 Монеты на 1 час активирован!", "good");
 };
-window.loginOrRegisterAccount = () => {
+window.loginOrRegisterAccount = async () => {
   const name = (document.getElementById("inpAccName")?.value || "").trim();
   const pin = (document.getElementById("inpAccPin")?.value || "").trim();
   if (!name) { SFX.error(); showToast("Введите никнейм!", "warn"); return; }
+  try {
+    const res = await fetch(`${FB_DB_URL}/accounts/${fbSafeKey(name)}.json`);
+    if (res.ok) {
+      const cloud = await res.json();
+      if (cloud && cloud.pin && cloud.pin !== pin) {
+        SFX.error(); showToast("Неверный пароль для этого ника!", "warn"); return;
+      }
+      if (cloud && cloud.state) {
+        const all = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
+        all[name] = { pin, state: { ...defaultState(), ...cloud.state } };
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(all));
+        currentAccount = name;
+        state = all[name].state;
+        updateHUD(); renderModal();
+        showToast("Аккаунт загружен из облака: " + name, "good");
+        return;
+      }
+    }
+  } catch (e) {}
   try {
     const all = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
     if (all[name] && all[name].pin && all[name].pin !== pin) {
