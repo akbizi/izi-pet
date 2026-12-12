@@ -766,14 +766,15 @@ function connectMqttRoom(code, brokerIdx = 0) {
         try { client.end(true); } catch (e) {}
         connectMqttRoom(code, brokerIdx + 1);
       }
-    }, 5500);
+    }, 9000);
 
     client.on("connect", () => {
       connected = true;
       clearTimeout(fallbackTimer);
       client.subscribe(mqttTopic, (err) => {
         if (!err) {
-          p2pStatus = `🟢 Вы в комнате ${code}!`;
+          const srvTag = brokerIdx === 0 ? "EMQX" : "HiveMQ";
+          p2pStatus = `🟢 Вы в комнате ${code} (${srvTag})!`;
           showToast(`Комната ${code} активна!`, "good");
         } else {
           p2pStatus = `⚠️ Ошибка подписки`;
@@ -782,14 +783,24 @@ function connectMqttRoom(code, brokerIdx = 0) {
       });
     });
 
+    const textDecoder = new TextDecoder();
     client.on("message", (_topic, payload) => {
       try {
-        const msg = JSON.parse(payload.toString());
+        const rawStr = typeof payload === "string" ? payload : textDecoder.decode(payload);
+        const msg = JSON.parse(rawStr);
         if (!msg || msg.id === clientId) return;
         if (msg.type === "state" && msg.id) {
+          const isNew = !remotePlayers[msg.id];
           remotePlayers[msg.id] = { ...msg, lastSeen: performance.now() };
+          if (isNew) {
+            showToast(`👋 ${msg.username || "Игрок"} присоединился!`, "good");
+            updateHUD();
+            if (activeModal === "online") renderModal();
+          }
         } else if (msg.type === "leave" && msg.id) {
           delete remotePlayers[msg.id];
+          updateHUD();
+          if (activeModal === "online") renderModal();
         }
       } catch (e) {}
     });
