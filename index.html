@@ -6,7 +6,7 @@
   <title>iZi Pet Simulator — Web Edition</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mqtt@5.14.0/dist/mqtt.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -716,99 +716,102 @@ function connectWebSocket(url) {
   }
 }
 
-// ===================== P2P WI-FI ROOM (PeerJS WebRTC) =====================
-let p2pPeer = null;
+// ===================== ONLINE ROOMS (MQTT over WSS) =====================
+const MQTT_BROKERS = [
+  "wss://broker.emqx.io:8084/mqtt",
+  "wss://broker.hivemq.com:8884/mqtt",
+];
+let mqttClient = null;
 let p2pRoomCode = "";
-let p2pIsHost = false;
-let p2pConns = []; // array of DataConnections
 let p2pStatus = "";
+let mqttTopic = "";
 
 function closeP2PRoom() {
-  for (const c of p2pConns) { try { c.close(); } catch (e) {} }
-  p2pConns = [];
-  if (p2pPeer) { try { p2pPeer.destroy(); } catch (e) {} p2pPeer = null; }
+  if (mqttClient) {
+    try {
+      if (mqttTopic) mqttClient.publish(mqttTopic, JSON.stringify({ type: "leave", id: clientId }));
+      mqttClient.end(true);
+    } catch (e) {}
+    mqttClient = null;
+  }
   p2pRoomCode = "";
-  p2pIsHost = false;
   p2pStatus = "";
+  mqttTopic = "";
   if (activeModal === "online") renderModal();
 }
 
-function relayToP2P(msg, excludeConn = null) {
-  for (const c of p2pConns) {
-    if (c !== excludeConn && c.open) {
-      try { c.send(msg); } catch (e) {}
-    }
-  }
-}
-
-function attachP2PConn(conn) {
-  p2pConns.push(conn);
-  conn.on("data", (msg) => {
-    if (!msg || typeof msg !== "object") return;
-    if (msg.type === "state" && msg.id && msg.id !== clientId) {
-      remotePlayers[msg.id] = { ...msg, lastSeen: performance.now() };
-      if (p2pIsHost) relayToP2P(msg, conn);
-    } else if (msg.type === "leave" && msg.id) {
-      delete remotePlayers[msg.id];
-      if (p2pIsHost) relayToP2P(msg, conn);
-    }
-  });
-  conn.on("close", () => {
-    p2pConns = p2pConns.filter(c => c !== conn);
-    if (activeModal === "online") renderModal();
-  });
-}
-
-const PEER_OPTS = {
-  host: "0.peerjs.com",
-  port: 443,
-  path: "/",
-  secure: true,
-  config: {
-    iceServers: [
-      { urls: "stun:stun.l.google.com:19302" },
-      { urls: "stun:stun1.l.google.com:19302" }
-    ]
-  }
-};
-
-window.createWifiRoom = () => {
-  if (typeof Peer === "undefined") {
-    SFX.error(); showToast("PeerJS ещё загружается или нет сети", "warn"); return;
+function connectMqttRoom(code, brokerIdx = 0) {
+  if (typeof mqtt === "undefined") {
+    SFX.error(); showToast("Библиотека связи ещё загружается", "warn"); return;
   }
   closeP2PRoom();
-  const code = String(Math.floor(1000 + Math.random() * 9000));
   p2pRoomCode = code;
-  p2pIsHost = true;
-  p2pStatus = "⏳ Регистрация комнаты...";
+  mqttTopic = `izi-pet-sim/v1/room/${code}`;
+  const brokerUrl = MQTT_BROKERS[brokerIdx];
+  p2pStatus = `⏳ Подключение к комнате ${code}...`;
   if (activeModal === "online") renderModal();
+
+  let connected = false;
   try {
-    p2pPeer = new Peer("izi-pet-room-" + code, PEER_OPTS);
-    p2pPeer.on("open", () => {
-      p2pStatus = `🟢 Комната ${code} открыта — можно заходить!`;
-      showToast(`Комната ${code} создана!`, "good");
-      if (activeModal === "online") renderModal();
+    const client = mqtt.connect(brokerUrl, {
+      clientId: "izi_" + clientId + "_" + Math.floor(Math.random() * 1000),
+      clean: true,
+      connectTimeout: 5000,
+      reconnectPeriod: 3000,
     });
-    p2pPeer.on("connection", (conn) => {
-      attachP2PConn(conn);
-      conn.on("open", () => {
-        // Send all currently known remote players to newcomer
-        for (const rp of Object.values(remotePlayers)) {
-          try { conn.send({ ...rp, type: "state" }); } catch (e) {}
+    mqttClient = client;
+
+    const fallbackTimer = setTimeout(() => {
+      if (!connected && brokerIdx + 1 < MQTT_BROKERS.length && mqttClient === client) {
+        try { client.end(true); } catch (e) {}
+        connectMqttRoom(code, brokerIdx + 1);
+      }
+    }, 5500);
+
+    client.on("connect", () => {
+      connected = true;
+      clearTimeout(fallbackTimer);
+      client.subscribe(mqttTopic, (err) => {
+        if (!err) {
+          p2pStatus = `🟢 Вы в комнате ${code}!`;
+          showToast(`Комната ${code} активна!`, "good");
+        } else {
+          p2pStatus = `⚠️ Ошибка подписки`;
         }
-        showToast("Друг подключился к комнате!", "good");
         if (activeModal === "online") renderModal();
       });
     });
-    p2pPeer.on("error", (err) => {
-      const t = err && err.type ? err.type : "unknown";
-      p2pStatus = `⚠️ Ошибка (${t}). Попробуйте ещё раз`;
-      showToast("Ошибка комнаты: " + t, "warn");
-      if (activeModal === "online") renderModal();
+
+    client.on("message", (_topic, payload) => {
+      try {
+        const msg = JSON.parse(payload.toString());
+        if (!msg || msg.id === clientId) return;
+        if (msg.type === "state" && msg.id) {
+          remotePlayers[msg.id] = { ...msg, lastSeen: performance.now() };
+        } else if (msg.type === "leave" && msg.id) {
+          delete remotePlayers[msg.id];
+        }
+      } catch (e) {}
+    });
+
+    client.on("error", () => {
+      if (!connected && brokerIdx + 1 < MQTT_BROKERS.length) {
+        clearTimeout(fallbackTimer);
+        try { client.end(true); } catch (e) {}
+        connectMqttRoom(code, brokerIdx + 1);
+      } else if (!connected) {
+        p2pStatus = `❌ Нет связи с сервером комнат`;
+        if (activeModal === "online") renderModal();
+      }
     });
   } catch (e) {
-    p2pStatus = "Не удалось создать комнату";
+    p2pStatus = "❌ Ошибка подключения";
   }
+}
+
+window.createWifiRoom = () => {
+  const code = String(Math.floor(1000 + Math.random() * 9000));
+  connectMqttRoom(code, 0);
 };
 
 window.joinWifiRoom = () => {
@@ -816,49 +819,7 @@ window.joinWifiRoom = () => {
   if (!/^\d{4}$/.test(code)) {
     SFX.error(); showToast("Введите 4-значный код комнаты!", "warn"); return;
   }
-  if (typeof Peer === "undefined") {
-    SFX.error(); showToast("PeerJS ещё загружается или нет сети", "warn"); return;
-  }
-  closeP2PRoom();
-  p2pRoomCode = code;
-  p2pIsHost = false;
-  p2pStatus = `⏳ Поиск комнаты ${code}...`;
-  if (activeModal === "online") renderModal();
-  try {
-    p2pPeer = new Peer("izi-pet-c-" + Math.random().toString(36).slice(2, 10), PEER_OPTS);
-    p2pPeer.on("open", () => {
-      const conn = p2pPeer.connect("izi-pet-room-" + code, { reliable: true });
-      const timeoutId = setTimeout(() => {
-        if (!conn.open) {
-          p2pStatus = `⚠️ Не удалось соединиться с ${code} (проверьте код и интернет)`;
-          if (activeModal === "online") renderModal();
-        }
-      }, 9000);
-      conn.on("open", () => {
-        clearTimeout(timeoutId);
-        attachP2PConn(conn);
-        p2pStatus = `🟢 Вы в комнате ${code}!`;
-        showToast(`Подключено к комнате ${code}!`, "good");
-        if (activeModal === "online") renderModal();
-      });
-      conn.on("error", (err) => {
-        clearTimeout(timeoutId);
-        const t = err && err.type ? err.type : "conn";
-        p2pStatus = `⚠️ Ошибка соединения (${t})`;
-        if (activeModal === "online") renderModal();
-      });
-    });
-    p2pPeer.on("error", (err) => {
-      const t = err && err.type ? err.type : "unknown";
-      p2pStatus = t === "peer-unavailable"
-        ? `❌ Комната ${code} не найдена (убедитесь, что у хоста горит 🟢)`
-        : `⚠️ Ошибка сети (${t})`;
-      showToast(p2pStatus, "warn");
-      if (activeModal === "online") renderModal();
-    });
-  } catch (e) {
-    p2pStatus = "Ошибка подключения";
-  }
+  connectMqttRoom(code, 0);
 };
 window.leaveWifiRoom = closeP2PRoom;
 
@@ -884,7 +845,7 @@ function broadcastMyPresence(now) {
   };
   if (bc) { try { bc.postMessage(payload); } catch (e) {} }
   if (wsConn && wsConn.readyState === 1) { try { wsConn.send(JSON.stringify(payload)); } catch (e) {} }
-  if (p2pConns.length) relayToP2P(payload);
+  if (mqttClient && mqttClient.connected && mqttTopic) { try { mqttClient.publish(mqttTopic, JSON.stringify(payload)); } catch (e) {} }
 }
 
 // Blinking loop
