@@ -716,20 +716,25 @@ function connectWebSocket(url) {
   }
 }
 
-// ===================== ONLINE ROOMS (MQTT over WSS) =====================
+// ===================== ONLINE ROOMS (MQTT over WSS v2.4) =====================
 const MQTT_BROKERS = [
-  "wss://broker.emqx.io:8084/mqtt",
-  "wss://broker.hivemq.com:8884/mqtt",
+  { name: "EMQX", url: "wss://broker.emqx.io:8084/mqtt" },
+  { name: "HiveMQ", url: "wss://broker.hivemq.com:8884/mqtt" },
 ];
 let mqttClient = null;
+let mqttBrokerIdx = 0;
 let p2pRoomCode = "";
 let p2pStatus = "";
 let mqttTopic = "";
+let mqttSentCount = 0;
+let mqttRecvCount = 0;
 
 function closeP2PRoom() {
   if (mqttClient) {
     try {
-      if (mqttTopic) mqttClient.publish(mqttTopic, JSON.stringify({ type: "leave", id: clientId }));
+      if (mqttTopic && mqttClient.connected) {
+        mqttClient.publish(mqttTopic, JSON.stringify({ type: "leave", id: clientId }), { qos: 0 });
+      }
       mqttClient.end(true);
     } catch (e) {}
     mqttClient = null;
@@ -737,6 +742,8 @@ function closeP2PRoom() {
   p2pRoomCode = "";
   p2pStatus = "";
   mqttTopic = "";
+  mqttSentCount = 0;
+  mqttRecvCount = 0;
   if (activeModal === "online") renderModal();
 }
 
@@ -745,39 +752,46 @@ function connectMqttRoom(code, brokerIdx = 0) {
     SFX.error(); showToast("Библиотека связи ещё загружается", "warn"); return;
   }
   closeP2PRoom();
+  mqttBrokerIdx = brokerIdx % MQTT_BROKERS.length;
   p2pRoomCode = code;
   mqttTopic = `izi-pet-sim/v1/room/${code}`;
-  const brokerUrl = MQTT_BROKERS[brokerIdx];
-  p2pStatus = `⏳ Подключение к комнате ${code}...`;
+  const broker = MQTT_BROKERS[mqttBrokerIdx];
+  p2pStatus = `⏳ Подключение к ${broker.name} (комната ${code})...`;
   if (activeModal === "online") renderModal();
 
-  let connected = false;
+  let connectedOnce = false;
   try {
-    const client = mqtt.connect(brokerUrl, {
-      clientId: "izi_" + clientId + "_" + Math.floor(Math.random() * 1000),
+    const client = mqtt.connect(broker.url, {
+      clientId: "izi_" + clientId + "_" + Math.floor(Math.random() * 10000),
       clean: true,
-      connectTimeout: 5000,
+      keepalive: 30,
+      connectTimeout: 8000,
       reconnectPeriod: 3000,
+      protocolVersion: 4,
     });
     mqttClient = client;
 
     const fallbackTimer = setTimeout(() => {
-      if (!connected && brokerIdx + 1 < MQTT_BROKERS.length && mqttClient === client) {
+      if (!connectedOnce && brokerIdx + 1 < MQTT_BROKERS.length && mqttClient === client) {
         try { client.end(true); } catch (e) {}
         connectMqttRoom(code, brokerIdx + 1);
       }
-    }, 9000);
+    }, 8500);
 
     client.on("connect", () => {
-      connected = true;
+      if (mqttClient !== client) return;
+      connectedOnce = true;
       clearTimeout(fallbackTimer);
-      client.subscribe(mqttTopic, (err) => {
+      client.subscribe(mqttTopic, { qos: 0 }, (err) => {
+        if (mqttClient !== client) return;
         if (!err) {
-          const srvTag = brokerIdx === 0 ? "EMQX" : "HiveMQ";
-          p2pStatus = `🟢 Вы в комнате ${code} (${srvTag})!`;
-          showToast(`Комната ${code} активна!`, "good");
+          p2pStatus = `🟢 Вы в комнате ${code} (${broker.name})`;
+          showToast(`Комната ${code} (${broker.name}) активна!`, "good");
+          // Immediately announce presence
+          lastBroadcastAt = 0;
+          lastHeartbeatAt = 0;
         } else {
-          p2pStatus = `⚠️ Ошибка подписки`;
+          p2pStatus = `⚠️ Ошибка подписки: ${err.message || "retry"}`;
         }
         if (activeModal === "online") renderModal();
       });
@@ -789,11 +803,20 @@ function connectMqttRoom(code, brokerIdx = 0) {
         const rawStr = typeof payload === "string" ? payload : textDecoder.decode(payload);
         const msg = JSON.parse(rawStr);
         if (!msg || msg.id === clientId) return;
+        mqttRecvCount += 1;
         if (msg.type === "state" && msg.id) {
-          const isNew = !remotePlayers[msg.id];
-          remotePlayers[msg.id] = { ...msg, lastSeen: performance.now() };
+          const prev = remotePlayers[msg.id];
+          const isNew = !prev;
+          remotePlayers[msg.id] = {
+            ...msg,
+            x: prev ? prev.x : msg.x,
+            y: prev ? prev.y : msg.y,
+            targetX: msg.x,
+            targetY: msg.y,
+            lastSeen: performance.now(),
+          };
           if (isNew) {
-            showToast(`👋 ${msg.username || "Игрок"} присоединился!`, "good");
+            showToast(`👋 ${msg.username || "Игрок"} зашёл в комнату!`, "good");
             updateHUD();
             if (activeModal === "online") renderModal();
           }
@@ -805,13 +828,14 @@ function connectMqttRoom(code, brokerIdx = 0) {
       } catch (e) {}
     });
 
-    client.on("error", () => {
-      if (!connected && brokerIdx + 1 < MQTT_BROKERS.length) {
+    client.on("error", (err) => {
+      if (mqttClient !== client) return;
+      if (!connectedOnce && brokerIdx + 1 < MQTT_BROKERS.length) {
         clearTimeout(fallbackTimer);
         try { client.end(true); } catch (e) {}
         connectMqttRoom(code, brokerIdx + 1);
-      } else if (!connected) {
-        p2pStatus = `❌ Нет связи с сервером комнат`;
+      } else if (!connectedOnce) {
+        p2pStatus = `❌ Нет связи (${err?.message || "network"})`;
         if (activeModal === "online") renderModal();
       }
     });
@@ -822,7 +846,7 @@ function connectMqttRoom(code, brokerIdx = 0) {
 
 window.createWifiRoom = () => {
   const code = String(Math.floor(1000 + Math.random() * 9000));
-  connectMqttRoom(code, 0);
+  connectMqttRoom(code, mqttBrokerIdx);
 };
 
 window.joinWifiRoom = () => {
@@ -830,33 +854,53 @@ window.joinWifiRoom = () => {
   if (!/^\d{4}$/.test(code)) {
     SFX.error(); showToast("Введите 4-значный код комнаты!", "warn"); return;
   }
-  connectMqttRoom(code, 0);
+  connectMqttRoom(code, mqttBrokerIdx);
 };
+
+window.switchMqttBroker = () => {
+  if (!p2pRoomCode) return;
+  connectMqttRoom(p2pRoomCode, (mqttBrokerIdx + 1) % MQTT_BROKERS.length);
+};
+
 window.leaveWifiRoom = closeP2PRoom;
 
 let lastBroadcastAt = 0;
+let lastHeartbeatAt = 0;
+let lastSig = "";
 function broadcastMyPresence(now) {
-  if (now - lastBroadcastAt < 65) return;
+  const chatTxt = now < player.chatExpiresAt ? player.chatBubble : "";
+  const sig = `${currentAccount}|${state.currentZone}|${player.x.toFixed(3)}|${player.y.toFixed(3)}|${player.facing}|${Math.round(player.jumpZ)}|${state.equipped.skin}|${state.equipped.hat || ""}|${state.equipped.pets.join(",")}|${chatTxt}`;
+  const changed = sig !== lastSig;
+  if (changed && (now - lastBroadcastAt < 180)) return;
+  if (!changed && (now - lastHeartbeatAt < 1500)) return;
+  lastSig = sig;
   lastBroadcastAt = now;
+  if (!changed) lastHeartbeatAt = now;
+
   const payload = {
     type: "state",
     id: clientId,
     username: currentAccount,
     zone: state.currentZone,
-    x: player.x,
-    y: player.y,
+    x: Number(player.x.toFixed(4)),
+    y: Number(player.y.toFixed(4)),
     facing: player.facing,
-    jumpZ: player.jumpZ,
+    jumpZ: Math.round(player.jumpZ),
     isMoving: player.isMoving,
-    walkPhase: player.walkPhase,
+    walkPhase: Number(player.walkPhase.toFixed(2)),
     skin: state.equipped.skin,
     hat: state.equipped.hat,
     pets: state.equipped.pets,
-    chatBubble: now < player.chatExpiresAt ? player.chatBubble : "",
+    chatBubble: chatTxt,
   };
   if (bc) { try { bc.postMessage(payload); } catch (e) {} }
   if (wsConn && wsConn.readyState === 1) { try { wsConn.send(JSON.stringify(payload)); } catch (e) {} }
-  if (mqttClient && mqttClient.connected && mqttTopic) { try { mqttClient.publish(mqttTopic, JSON.stringify(payload)); } catch (e) {} }
+  if (mqttClient && mqttClient.connected && mqttTopic) {
+    try {
+      mqttClient.publish(mqttTopic, JSON.stringify(payload), { qos: 0 });
+      mqttSentCount += 1;
+    } catch (e) {}
+  }
 }
 
 // Blinking loop
@@ -1056,9 +1100,16 @@ function update(dt, now) {
     promptBtn.classList.add("hidden");
   }
 
-  // Prune stale remote players (> 4s)
+  // Smoothly interpolate & prune stale remote players (> 6s)
   for (const id of Object.keys(remotePlayers)) {
-    if (now - remotePlayers[id].lastSeen > 4000) delete remotePlayers[id];
+    const rp = remotePlayers[id];
+    if (now - rp.lastSeen > 6000) {
+      delete remotePlayers[id];
+      updateHUD();
+      continue;
+    }
+    if (rp.targetX != null) rp.x += (rp.targetX - rp.x) * Math.min(1, dt * 12);
+    if (rp.targetY != null) rp.y += (rp.targetY - rp.y) * Math.min(1, dt * 12);
   }
 
   // Update demo bots if enabled
@@ -1699,12 +1750,18 @@ function renderModal() {
             <button onclick="toggleDemoBots()" class="btn-pop px-3 py-1.5 rounded-xl ${demoBotsEnabled ? "bg-indigo-500 text-white" : "bg-white/10 text-slate-300"} text-xs font-bold shrink-0">${demoBotsEnabled ? "Боты: ВКЛ" : "Боты: ВЫКЛ"}</button>
           </div>
           ${p2pRoomCode ? `
-            <div class="p-3 rounded-xl bg-slate-900/80 border border-emerald-400/40 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <div class="text-xs text-slate-400">${p2pStatus || "Комната активна"}</div>
-                <div class="text-lg font-black tracking-widest text-amber-300">Код: ${p2pRoomCode}</div>
+            <div class="p-3 rounded-xl bg-slate-900/80 border border-emerald-400/40 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs text-slate-300 font-semibold">${p2pStatus || "Комната активна"}</div>
+                  <div class="text-lg font-black tracking-widest text-amber-300">Код: ${p2pRoomCode}</div>
+                </div>
+                <div class="flex gap-1.5">
+                  <button onclick="switchMqttBroker()" class="btn-pop px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold">Сменить сервер</button>
+                  <button onclick="leaveWifiRoom()" class="btn-pop px-3.5 py-2 rounded-xl bg-rose-500/80 text-white text-xs font-extrabold">Выйти</button>
+                </div>
               </div>
-              <button onclick="leaveWifiRoom()" class="btn-pop px-3.5 py-2 rounded-xl bg-rose-500/80 text-white text-xs font-extrabold">Выйти</button>
+              <div class="text-[11px] text-slate-400">Отправлено: ${mqttSentCount} • Получено: ${mqttRecvCount} • Версия: v2.4</div>
             </div>
           ` : `
             <div class="flex flex-col sm:flex-row gap-2">
@@ -1715,7 +1772,7 @@ function renderModal() {
               </div>
             </div>
           `}
-          ${onlineList.length ? `<div class="text-xs text-emerald-300 font-bold">Игроки рядом: ${onlineList.map(p => p.username).join(", ")}</div>` : ""}
+          ${onlineList.length ? `<div class="text-xs text-emerald-300 font-bold">Игроки в комнате: ${onlineList.map(p => `${p.username} (${GameConfig.Zones.find(z => z.Id === p.zone)?.Name || "Поляна"})`).join(", ")}</div>` : `<div class="text-[11px] text-slate-400">Версия клиента: v2.4</div>`}
         </div>
 
         <details class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
