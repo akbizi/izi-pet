@@ -146,26 +146,29 @@
   </div>
 
   <!-- Bottom Action Dock -->
-  <nav class="fixed bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 z-30 w-[96%] max-w-3xl">
-    <div class="glass-panel rounded-2xl p-1.5 shadow-2xl flex items-center justify-between sm:justify-center gap-1 sm:gap-2 overflow-x-auto custom-scroll">
-      <button data-modal="eggs" class="nav-btn btn-pop flex-1 sm:flex-none flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl hover:bg-white/10 text-xs sm:text-sm font-bold whitespace-nowrap">
+  <nav class="fixed bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 z-30 w-[96%] max-w-4xl">
+    <div class="glass-panel rounded-2xl p-1.5 shadow-2xl flex items-center justify-start sm:justify-center gap-1 sm:gap-1.5 overflow-x-auto custom-scroll">
+      <button data-modal="eggs" class="nav-btn btn-pop flex-1 sm:flex-none flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 rounded-xl hover:bg-white/10 text-xs sm:text-sm font-bold whitespace-nowrap">
         <span>🥚</span><span>Яйца</span>
       </button>
-      <button data-modal="pets" class="nav-btn btn-pop flex-1 sm:flex-none flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl hover:bg-white/10 text-xs sm:text-sm font-bold whitespace-nowrap">
+      <button data-modal="pets" class="nav-btn btn-pop flex-1 sm:flex-none flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 rounded-xl hover:bg-white/10 text-xs sm:text-sm font-bold whitespace-nowrap">
         <span>🐾</span><span>Питомцы</span>
       </button>
-      <button data-modal="skins" class="nav-btn btn-pop flex-1 sm:flex-none flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl hover:bg-white/10 text-xs sm:text-sm font-bold whitespace-nowrap">
-        <span>🎨</span><span>Скины и Шляпы</span>
+      <button data-modal="games" class="nav-btn btn-pop flex-1 sm:flex-none flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-400/30 text-xs sm:text-sm font-bold whitespace-nowrap text-indigo-200">
+        <span>🎮</span><span>Игры</span>
       </button>
-      <button data-modal="quests" class="nav-btn btn-pop flex-1 sm:flex-none flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl hover:bg-white/10 text-xs sm:text-sm font-bold whitespace-nowrap relative">
+      <button data-modal="skins" class="nav-btn btn-pop flex-1 sm:flex-none flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 rounded-xl hover:bg-white/10 text-xs sm:text-sm font-bold whitespace-nowrap">
+        <span>🎨</span><span>Скины</span>
+      </button>
+      <button data-modal="quests" class="nav-btn btn-pop flex-1 sm:flex-none flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 rounded-xl hover:bg-white/10 text-xs sm:text-sm font-bold whitespace-nowrap relative">
         <img id="dockQuestIcon" src="" alt="Квесты" class="w-4 h-4 sm:w-5 sm:h-5 object-contain" />
         <span>Квесты</span>
         <span id="questBadge" class="hidden absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
       </button>
-      <button data-modal="shop" class="nav-btn btn-pop flex-1 sm:flex-none flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl hover:bg-white/10 text-xs sm:text-sm font-bold whitespace-nowrap">
+      <button data-modal="shop" class="nav-btn btn-pop flex-1 sm:flex-none flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 rounded-xl hover:bg-white/10 text-xs sm:text-sm font-bold whitespace-nowrap">
         <span>🚀</span><span>Улучшения</span>
       </button>
-      <button data-modal="chat" class="nav-btn btn-pop flex-1 sm:flex-none flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl hover:bg-white/10 text-xs sm:text-sm font-bold whitespace-nowrap">
+      <button data-modal="chat" class="nav-btn btn-pop flex-1 sm:flex-none flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 rounded-xl hover:bg-white/10 text-xs sm:text-sm font-bold whitespace-nowrap">
         <span>💬</span><span>Чат</span>
       </button>
     </div>
@@ -201,6 +204,10 @@ const GameConfig = {
     { Id: "CrystalCanyon", Name: "Кристальный каньон", Order: 2, UnlockCoins: 1500, UnlockRebirth: 0, bgTop: "#1e1b4b", bgBottom: "#312e81", ground: "#6366f1", accent: "#38bdf8" },
     { Id: "GoldenCitadel", Name: "Золотая цитадель", Order: 3, UnlockCoins: 15000, UnlockRebirth: 1, bgTop: "#451a03", bgBottom: "#78350f", ground: "#d97706", accent: "#fde047" },
     { Id: "CosmicGalaxy", Name: "Космическая галактика", Order: 4, UnlockCoins: 60000, UnlockRebirth: 2, bgTop: "#090d2e", bgBottom: "#1e0b36", ground: "#7c3aed", accent: "#e879f9" },
+    { Id: "VolcanicCrater", Name: "Вулканический край", Order: 5, UnlockCoins: 250000, UnlockRebirth: 3, bgTop: "#3b0a0a", bgBottom: "#7c2d12", ground: "#ea580c", accent: "#fb923c" },
+    { Id: "AbyssalOcean", Name: "Подводная бездна", Order: 6, UnlockCoins: 1000000, UnlockRebirth: 5, bgTop: "#042f2e", bgBottom: "#0c4a6e", ground: "#0284c7", accent: "#22d3ee" },
+    { Id: "SkyOlympus", Name: "Небесный Олимп", Order: 7, UnlockCoins: 5000000, UnlockRebirth: 7, bgTop: "#1e293b", bgBottom: "#38bdf8", ground: "#bae6fd", accent: "#fef08a" },
+    { Id: "DragonKingdom", Name: "Королевство Драконов", Order: 8, UnlockCoins: 25000000, UnlockRebirth: 10, bgTop: "#2e1065", bgBottom: "#581c87", ground: "#a855f7", accent: "#f472b6" },
   ],
   Nodes: [
     { id: "MeadowTree_1", name: "Изумрудное дерево", emoji: "🌳", ZoneId: "StarterMeadow", Reward: 15, Cooldown: 1.5, x: 0.22, y: 0.42 },
@@ -222,6 +229,26 @@ const GameConfig = {
     { id: "CosmicMeteor_2", name: "Звёздная пыль", emoji: "🌠", ZoneId: "CosmicGalaxy", Reward: 950, Cooldown: 2.2, x: 0.78, y: 0.40 },
     { id: "CosmicPortal_1", name: "Туманность", emoji: "🌌", ZoneId: "CosmicGalaxy", Reward: 1500, Cooldown: 3.0, x: 0.26, y: 0.72 },
     { id: "CosmicPortal_2", name: "Ядро Галактики", emoji: "🪐", ZoneId: "CosmicGalaxy", Reward: 1600, Cooldown: 3.0, x: 0.75, y: 0.70 },
+
+    { id: "Volc_1", name: "Магмовый гейзер", emoji: "🌋", ZoneId: "VolcanicCrater", Reward: 3500, Cooldown: 2.4, x: 0.22, y: 0.38 },
+    { id: "Volc_2", name: "Огненный рубин", emoji: "🔥", ZoneId: "VolcanicCrater", Reward: 3800, Cooldown: 2.4, x: 0.78, y: 0.40 },
+    { id: "Volc_3", name: "Кузница Титанов", emoji: "⚒️", ZoneId: "VolcanicCrater", Reward: 5500, Cooldown: 3.2, x: 0.26, y: 0.72 },
+    { id: "Volc_4", name: "Сердце Вулкана", emoji: "❤️‍🔥", ZoneId: "VolcanicCrater", Reward: 6000, Cooldown: 3.2, x: 0.75, y: 0.70 },
+
+    { id: "Ocean_1", name: "Жемчужный риф", emoji: "🐚", ZoneId: "AbyssalOcean", Reward: 12000, Cooldown: 2.5, x: 0.22, y: 0.38 },
+    { id: "Ocean_2", name: "Трезубец глубин", emoji: "🔱", ZoneId: "AbyssalOcean", Reward: 13500, Cooldown: 2.5, x: 0.78, y: 0.40 },
+    { id: "Ocean_3", name: "Сундук Кракена", emoji: "🐙", ZoneId: "AbyssalOcean", Reward: 19000, Cooldown: 3.4, x: 0.26, y: 0.72 },
+    { id: "Ocean_4", name: "Атлантида", emoji: "🌊", ZoneId: "AbyssalOcean", Reward: 22000, Cooldown: 3.4, x: 0.75, y: 0.70 },
+
+    { id: "Sky_1", name: "Грозовая туча", emoji: "⚡", ZoneId: "SkyOlympus", Reward: 45000, Cooldown: 2.6, x: 0.22, y: 0.38 },
+    { id: "Sky_2", name: "Солнечный алтарь", emoji: "☀️", ZoneId: "SkyOlympus", Reward: 50000, Cooldown: 2.6, x: 0.78, y: 0.40 },
+    { id: "Sky_3", name: "Радужный мост", emoji: "🌈", ZoneId: "SkyOlympus", Reward: 75000, Cooldown: 3.5, x: 0.26, y: 0.72 },
+    { id: "Sky_4", name: "Трон Зевса", emoji: "🏛️", ZoneId: "SkyOlympus", Reward: 85000, Cooldown: 3.5, x: 0.75, y: 0.70 },
+
+    { id: "Drag_1", name: "Драконье гнездо", emoji: "🐉", ZoneId: "DragonKingdom", Reward: 180000, Cooldown: 2.8, x: 0.22, y: 0.38 },
+    { id: "Drag_2", name: "Королевский рубин", emoji: "👑", ZoneId: "DragonKingdom", Reward: 210000, Cooldown: 2.8, x: 0.78, y: 0.40 },
+    { id: "Drag_3", name: "Сокровищница веков", emoji: "💎", ZoneId: "DragonKingdom", Reward: 320000, Cooldown: 3.8, x: 0.26, y: 0.72 },
+    { id: "Drag_4", name: "Вечный кристалл", emoji: "✨", ZoneId: "DragonKingdom", Reward: 400000, Cooldown: 3.8, x: 0.75, y: 0.70 },
   ],
   Skins: [
     { Id: "Default", Name: "Стандартный", PriceCoins: 0, PriceGems: 0, TintColor: [255, 255, 255] },
@@ -345,6 +372,33 @@ const GameConfig = {
         { PetId: "ShadowWolf", Weight: 20, ChanceText: "20%" },
         { PetId: "MechaGolem", Weight: 15, ChanceText: "15%" },
       ]
+    },
+    {
+      Id: "VolcanoEgg", Name: "Огненное яйцо", Emoji: "🌋", PriceCoins: 600000,
+      Pool: [
+        { PetId: "FirePhoenix", Weight: 40, ChanceText: "40%" },
+        { PetId: "RareFox", Weight: 25, ChanceText: "25%" },
+        { PetId: "LegendaryDragon", Weight: 20, ChanceText: "20%" },
+        { PetId: "Frost_FirePhoenix", Weight: 15, ChanceText: "15%" },
+      ]
+    },
+    {
+      Id: "OceanEgg", Name: "Морское яйцо", Emoji: "🐚", PriceCoins: 3000000,
+      Pool: [
+        { PetId: "CrystalShark", Weight: 45, ChanceText: "45%" },
+        { PetId: "CommonSlime", Weight: 20, ChanceText: "20%" },
+        { PetId: "Frost_CrystalShark", Weight: 20, ChanceText: "20%" },
+        { PetId: "Gold_CrystalShark", Weight: 15, ChanceText: "15%" },
+      ]
+    },
+    {
+      Id: "DragonEgg", Name: "Яйцо Короля Драконов", Emoji: "🐉", PriceCoins: 18000000,
+      Pool: [
+        { PetId: "LegendaryDragon", Weight: 40, ChanceText: "40%" },
+        { PetId: "ShadowWolf", Weight: 30, ChanceText: "30%" },
+        { PetId: "Gold_LegendaryDragon", Weight: 20, ChanceText: "20%" },
+        { PetId: "Void_MechaGolem", Weight: 10, ChanceText: "10%" },
+      ]
     }
   ],
   QuestsPool: [
@@ -395,11 +449,46 @@ for (const sp of BASE_PET_SPECIES) {
 }
 
 const BOSS_CONFIG = {
-  StarterMeadow: { name: "Лесной Голем-Кристалл", emoji: "💎", maxHp: 1000, coins: 1500, gems: 12 },
-  CrystalCanyon: { name: "Аметистовый Титан", emoji: "🔮", maxHp: 5000, coins: 6000, gems: 20 },
-  GoldenCitadel: { name: "Золотой Страж", emoji: "👑", maxHp: 20000, coins: 25000, gems: 30 },
-  CosmicGalaxy: { name: "Галактический Пожиратель", emoji: "🪐", maxHp: 60000, coins: 80000, gems: 45 },
+  StarterMeadow: { name: "Лесной Голем-Кристалл", emoji: "💎", maxHp: 1200, coins: 1200, gems: 10 },
+  CrystalCanyon: { name: "Аметистовый Титан", emoji: "🔮", maxHp: 6000, coins: 5000, gems: 18 },
+  GoldenCitadel: { name: "Золотой Страж", emoji: "👑", maxHp: 25000, coins: 20000, gems: 28 },
+  CosmicGalaxy: { name: "Галактический Пожиратель", emoji: "🪐", maxHp: 90000, coins: 70000, gems: 40 },
+  VolcanicCrater: { name: "Лавовый Колосс", emoji: "🌋", maxHp: 350000, coins: 280000, gems: 55 },
+  AbyssalOcean: { name: "Кракен Глубин", emoji: "🐙", maxHp: 1500000, coins: 1100000, gems: 75 },
+  SkyOlympus: { name: "Громовержец Олимпа", emoji: "⚡", maxHp: 6000000, coins: 4500000, gems: 100 },
+  DragonKingdom: { name: "Император Драконов", emoji: "🐉", maxHp: 25000000, coins: 18000000, gems: 150 },
 };
+
+const GEAR_CONFIG = [
+  { key: "boots", name: "Сапоги скорости", icon: "👟", desc: "+15% к скорости бега за уровень", baseCost: 1500, maxLvl: 10 },
+  { key: "magnet", name: "Магнит сокровищ", icon: "🧲", desc: "Притягивает звёзды на расстоянии", baseCost: 2500, maxLvl: 10 },
+  { key: "pickaxe", name: "Мощная кирка", icon: "⛏️", desc: "Быстрее сбор и шанс крита x3 по Боссу", baseCost: 3500, maxLvl: 10 },
+];
+
+const TRAILS_CONFIG = [
+  { id: "none", name: "Без следа", priceGems: 0, color: null },
+  { id: "sparkles", name: "Звёздная пыль", priceGems: 40, color: "#38bdf8" },
+  { id: "fire", name: "Огненный след", priceGems: 90, color: "#fb923c" },
+  { id: "emerald", name: "Изумрудный шлейф", priceGems: 130, color: "#34d399" },
+  { id: "rainbow", name: "Радужный след", priceGems: 250, color: "rainbow" },
+];
+
+const HOUSE_ITEMS = [
+  { id: "garden", name: "Сад для питомцев", emoji: "🏡", desc: "+10% монет пассивно к бонусам", priceCoins: 5000 },
+  { id: "fountain", name: "Фонтан гемов", emoji: "⛲", desc: "+15% шанс выпадения гемов с кристаллов", priceCoins: 25000 },
+  { id: "statue", name: "Золотая статуя", emoji: "🗽", desc: "+25% урона по Боссам", priceCoins: 150000 },
+  { id: "observatory", name: "Обсерватория", emoji: "🔭", desc: "Звездопад приносит на +2 гема больше", priceCoins: 750000 },
+];
+
+const ACHIEVEMENTS_CONFIG = [
+  { id: "ach_gather_50", name: "Трудяга", desc: "Собери 50 ресурсов", stat: "nodesGathered", target: 50, rewardGems: 15 },
+  { id: "ach_gather_300", name: "Мастер кристаллов", desc: "Собери 300 ресурсов", stat: "nodesGathered", target: 300, rewardGems: 50 },
+  { id: "ach_hatch_25", name: "Коллекционер яиц", desc: "Открой 25 яиц", stat: "eggsHatched", target: 25, rewardGems: 30 },
+  { id: "ach_merge_5", name: "Алхимик", desc: "Сделай 5 слияний питомцев", stat: "mergesDone", target: 5, rewardGems: 60 },
+  { id: "ach_boss_5", name: "Охотник на Боссов", desc: "Победи 5 Боссов", stat: "bossesDefeated", target: 5, rewardGems: 75 },
+  { id: "ach_games_5", name: "Геймер", desc: "Выиграй 5 раз в мини-играх", stat: "gamesWon", target: 5, rewardGems: 50 },
+  { id: "ach_index_15", name: "Знаток питомцев", desc: "Открой 15 видов в Альбоме", stat: "indexCount", target: 15, rewardGems: 80 },
+];
 
 // ===================== CHARACTER MANIFEST (31 parts + 4 hats) =====================
 const CHAR_PARTS = [
@@ -487,6 +576,16 @@ const defaultState = () => ({
   ],
   questPoolIndex: 2,
   muted: false,
+  ascension: 0,
+  petLevels: {},
+  gear: { boots: 0, magnet: 0, pickaxe: 0 },
+  trails: ["none"],
+  equippedTrail: "none",
+  house: [],
+  discoveredPets: ["CommonSlime"],
+  achievementsClaimed: [],
+  stats: { nodesGathered: 0, eggsHatched: 0, mergesDone: 0, bossesDefeated: 0, gamesWon: 0 },
+  wheelLastSpinAt: 0,
 });
 
 function loadAccountState(username) {
@@ -496,7 +595,20 @@ function loadAccountState(username) {
     if (allRaw) {
       const all = JSON.parse(allRaw);
       if (all[username] && all[username].state) {
-        st = { ...defaultState(), ...all[username].state };
+        const d = defaultState();
+        const saved = all[username].state;
+        st = {
+          ...d, ...saved,
+          inventory: { ...d.inventory, ...(saved.inventory || {}) },
+          equipped: { ...d.equipped, ...(saved.equipped || {}) },
+          passes: { ...d.passes, ...(saved.passes || {}) },
+          gear: { ...d.gear, ...(saved.gear || {}) },
+          stats: { ...d.stats, ...(saved.stats || {}) },
+          petLevels: { ...(saved.petLevels || {}) },
+        };
+        const disc = new Set(st.discoveredPets || []);
+        for (const pid of (st.inventory.pets || [])) disc.add(pid);
+        st.discoveredPets = Array.from(disc);
       }
     }
   } catch (e) {}
@@ -643,16 +755,24 @@ function getMaxPetSlots() {
 }
 function getPetMultiplier() {
   if (!state.equipped.pets.length) return 1;
-  let total = 1;
+  let bonus = 0;
   for (const pid of state.equipped.pets) {
     const cfg = GameConfig.Pets[pid];
-    if (cfg) total *= cfg.Multiplier;
+    if (cfg) {
+      const lvl = (state.petLevels && state.petLevels[pid]) || 1;
+      const lvlMult = 1 + (lvl - 1) * 0.08;
+      bonus += (cfg.Multiplier - 1) * lvlMult;
+    }
   }
-  return total;
+  return 1 + bonus;
 }
 function getTotalCoinsMultiplier() {
   let mult = getRebirthMult(state.rebirth);
   mult *= getPetMultiplier();
+  if (state.ascension > 0) mult *= (1 + state.ascension * 1.5);
+  if ((state.house || []).includes("garden")) mult *= 1.10;
+  const indexBonus = 1 + Math.floor((state.discoveredPets || []).length / 5) * 0.05;
+  mult *= indexBonus;
   if (state.passes.VIP) mult *= 2;
   const now = Date.now() / 1000;
   if (state.boostExpiresAt > now) mult *= 2;
@@ -708,6 +828,7 @@ const touchDirState = { up: false, down: false, left: false, right: false };
 const nodeCooldowns = {}; // nodeId -> readyAt (ms)
 const floatingTexts = []; // { x, y, text, color, born }
 const petTrail = []; // smooth follow positions
+const trailParticles = []; // { x, y, color, born }
 let nearestNode = null;
 
 // ===================== MULTIPLAYER SYNC =====================
@@ -862,6 +983,7 @@ function handleBossSync(zid, b) {
       state.coins += bonusCoins;
       state.gems += cfg.gems;
       state.treats += 1;
+      if (state.stats) state.stats.bossesDefeated = (state.stats.bossesDefeated || 0) + 1;
       SFX.hatch();
       saveState();
       updateHUD();
@@ -956,8 +1078,10 @@ function connectFirebaseRoom(code) {
             if (d.boss) applyRemoteBoss("/boss", d.boss);
             if (d.gifts) applyRemoteGifts(null, d.gifts);
             if (d.meteors) applyRemoteMeteors(null, d.meteors);
+            if (d.ttt) applyRemoteTTT(d.ttt);
+            if (d.race) applyRemoteRace(d.race);
             for (const [pid, pdata] of Object.entries(d)) {
-              if (pid === "boss" || pid === "gifts" || pid === "meteors") continue;
+              if (pid === "boss" || pid === "gifts" || pid === "meteors" || pid === "ttt" || pid === "race") continue;
               applyRemoteSnapshot(pid, pdata);
             }
           }
@@ -967,6 +1091,8 @@ function connectFirebaseRoom(code) {
           if (top === "boss") { applyRemoteBoss(p, d); return; }
           if (top === "gifts") { applyRemoteGifts(parts[1] || null, d); return; }
           if (top === "meteors") { applyRemoteMeteors(parts[1] || null, d); return; }
+          if (top === "ttt") { applyRemoteTTT(d); return; }
+          if (top === "race") { applyRemoteRace(d); return; }
           if (top) applyRemoteSnapshot(top, d);
         }
       } catch (e) {}
@@ -1171,7 +1297,10 @@ function gatherNode(node) {
   const now = performance.now();
   const readyAt = nodeCooldowns[node.id] || 0;
   if (now < readyAt) return;
-  nodeCooldowns[node.id] = now + node.Cooldown * 1000;
+  const pickLvl = (state.gear && state.gear.pickaxe) || 0;
+  const cdFactor = Math.max(0.4, 1 - pickLvl * 0.06);
+  nodeCooldowns[node.id] = now + node.Cooldown * 1000 * cdFactor;
+  if (state.stats) state.stats.nodesGathered = (state.stats.nodesGathered || 0) + 1;
 
   const earned = Math.max(1, Math.round(node.Reward * getTotalCoinsMultiplier()));
   state.coins += earned;
@@ -1182,8 +1311,10 @@ function gatherNode(node) {
     showToast("+1 Вкусняшка для питомца!", "gold");
   }
   let droppedGems = 0;
-  if (Math.random() < 0.22) {
-    droppedGems = node.ZoneId === "GoldenCitadel" ? 3 : (node.ZoneId === "CrystalCanyon" ? 2 : 1);
+  const gemChance = 0.22 + ((state.house || []).includes("fountain") ? 0.15 : 0);
+  if (Math.random() < gemChance) {
+    const zIdx = GameConfig.Zones.findIndex(z => z.Id === node.ZoneId);
+    droppedGems = Math.max(1, Math.min(8, zIdx + 1));
     state.gems += droppedGems;
   }
   addQuestProgress("GatherNodes", 1);
@@ -1212,7 +1343,10 @@ function hitBoss() {
   if (!b || b.hp <= 0) return;
   lastBossHitAt = nowMs;
 
-  const dmg = Math.max(25, Math.round(25 * getTotalCoinsMultiplier()));
+  const pickLvl = (state.gear && state.gear.pickaxe) || 0;
+  const isCrit = Math.random() < (pickLvl * 0.05);
+  const statueMult = (state.house || []).includes("statue") ? 1.25 : 1;
+  const dmg = Math.max(25, Math.round(25 * getTotalCoinsMultiplier() * statueMult * (isCrit ? 3 : 1)));
   b.hp = Math.max(0, b.hp - dmg);
   b.lastHitBy = currentAccount;
   if (b.hp === 0) b.defeatedAt = nowMs;
@@ -1335,7 +1469,8 @@ function update(dt, now) {
     }
   }
 
-  const speedPx = 250;
+  const bootsLvl = (state.gear && state.gear.boots) || 0;
+  const speedPx = 250 * (1 + bootsLvl * 0.15);
   player.isMoving = (dx !== 0 || dy !== 0);
   if (player.isMoving) {
     player.x = Math.max(0.06, Math.min(0.94, player.x + (dx * speedPx * dt) / w));
@@ -1357,6 +1492,14 @@ function update(dt, now) {
     }
   }
 
+  // Emit equipped trail particles when moving
+  if (player.isMoving && state.equippedTrail && state.equippedTrail !== "none") {
+    const tCfg = TRAILS_CONFIG.find(t => t.id === state.equippedTrail);
+    if (tCfg && Math.random() < 0.55) {
+      const col = tCfg.color === "rainbow" ? `hsl(${(now / 5) % 360}, 95%, 65%)` : tCfg.color;
+      trailParticles.push({ x: player.x * w + (Math.random() - 0.5) * 18, y: player.y * h + 28, color: col, born: now });
+    }
+  }
   // Smooth pet follow trail
   petTrail.unshift({ x: player.x * w, y: player.y * h });
   if (petTrail.length > 90) petTrail.pop();
@@ -1376,8 +1519,10 @@ function update(dt, now) {
   for (const [mid, m] of Object.entries(activeMeteors)) {
     if (m.expiresAt < nowMs) { delete activeMeteors[mid]; continue; }
     if (m.zone === state.currentZone) {
+      const magLvl = (state.gear && state.gear.magnet) || 0;
+      const magRadius = 52 + magLvl * 28;
       const md = Math.hypot((player.x - m.x) * w, (player.y - m.y) * h);
-      if (md < 52) collectMeteor(m);
+      if (md < magRadius) collectMeteor(m);
     }
   }
 
@@ -1651,6 +1796,20 @@ function render(now) {
     if (rp.chatBubble && (!rp.chatExpiresAt || now < rp.chatExpiresAt)) {
       drawChatBubble(rx, ry - 114 - (rp.jumpZ || 0), rp.chatBubble);
     }
+  }
+
+  // Draw Trail Particles
+  for (let i = trailParticles.length - 1; i >= 0; i--) {
+    const tp = trailParticles[i];
+    const age = (now - tp.born) / 1000;
+    if (age > 0.65) { trailParticles.splice(i, 1); continue; }
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, 1 - age / 0.65);
+    ctx.fillStyle = tp.color;
+    ctx.beginPath();
+    ctx.arc(tp.x, tp.y - age * 12, 6 * (1 - age * 0.5), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
 
   // Draw Local 2D Articulated Character (31 parts + hat)
@@ -1967,7 +2126,8 @@ function renderModal() {
           <img src="${ASSETS.pets[cfg.Asset]}" alt="${cfg.Name}" class="w-16 h-16 object-contain ${cfg.isRainbow ? "rainbow-pet" : ""}" />
           <div class="text-xs font-extrabold text-white leading-tight">${cfg.Name}</div>
           <div class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/10" style="color:${cfg.Color}">${cfg.Rarity} • x${cfg.Multiplier}</div>
-          <div class="text-[11px] text-slate-300">Есть: ${owned} • Надето: ${eq}</div>
+          <div class="text-[11px] text-slate-300">Ур. <b>${(state.petLevels && state.petLevels[pid]) || 1}</b> • Есть: ${owned} • Надето: ${eq}</div>
+          <button onclick="upgradePetLevel('${pid}')" class="btn-pop w-full py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/30 text-amber-200 font-bold text-[10px]">⬆️ Прокачать (1 🍬)</button>
           <div class="flex gap-1.5 w-full mt-1">
             ${eq < owned ? `<button onclick="equipPet('${pid}')" class="btn-pop flex-1 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-extrabold text-[11px]">Надеть</button>` : ""}
             ${eq > 0 ? `<button onclick="unequipPet('${pid}')" class="btn-pop flex-1 py-1.5 rounded-lg bg-rose-500/80 text-white font-extrabold text-[11px]">Снять</button>` : ""}
@@ -1985,6 +2145,7 @@ function renderModal() {
       <div class="flex gap-2">
         <button onclick="switchSkinsTab('skins')" class="btn-pop flex-1 py-2 rounded-xl text-xs font-extrabold ${activeSkinsTab === "skins" ? "bg-indigo-500 text-white" : "bg-white/10 text-slate-300"}">Скины (${GameConfig.Skins.length})</button>
         <button onclick="switchSkinsTab('hats')" class="btn-pop flex-1 py-2 rounded-xl text-xs font-extrabold ${activeSkinsTab === "hats" ? "bg-indigo-500 text-white" : "bg-white/10 text-slate-300"}">Шляпы (${GameConfig.Hats.length})</button>
+        <button onclick="switchSkinsTab('trails')" class="btn-pop flex-1 py-2 rounded-xl text-xs font-extrabold ${activeSkinsTab === "trails" ? "bg-indigo-500 text-white" : "bg-white/10 text-slate-300"}">Следы (${TRAILS_CONFIG.length})</button>
       </div>`;
 
     if (activeSkinsTab === "skins") {
@@ -2006,6 +2167,19 @@ function renderModal() {
                 ? `<button onclick="buyOrEquipSkin('${s.Id}')" class="btn-pop py-1.5 rounded-lg bg-indigo-500 text-white text-[11px] font-extrabold">Надеть</button>`
                 : `<button onclick="buyOrEquipSkin('${s.Id}')" class="btn-pop py-1.5 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-extrabold">Купить (${priceTxt})</button>`
             }
+          </div>`;
+      }
+      html += `</div>`;
+    } else if (activeSkinsTab === "trails") {
+      html += `<div class="grid grid-cols-2 gap-3">`;
+      for (const t of TRAILS_CONFIG) {
+        const owned = (state.trails || ["none"]).includes(t.id);
+        const equipped = (state.equippedTrail || "none") === t.id;
+        html += `
+          <div class="p-4 rounded-2xl bg-white/5 border ${equipped ? "border-emerald-400" : "border-white/10"} flex flex-col items-center text-center gap-2">
+            <div class="w-10 h-10 rounded-full border border-white/25" style="background:${t.color === "rainbow" ? "linear-gradient(135deg,#f43f5e,#facc15,#34d399,#38bdf8,#a855f7)" : (t.color || "rgba(255,255,255,0.1)")}"></div>
+            <div class="text-sm font-extrabold text-white">${t.name}</div>
+            ${equipped ? `<span class="px-3 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-bold">Надето</span>` : owned ? `<button onclick="buyOrEquipTrail('${t.id}')" class="btn-pop w-full py-2 rounded-xl bg-indigo-500 text-white text-xs font-extrabold">Надеть</button>` : `<button onclick="buyOrEquipTrail('${t.id}')" class="btn-pop w-full py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold">Купить (${t.priceGems} 💎)</button>`}
           </div>`;
       }
       html += `</div>`;
@@ -2032,8 +2206,49 @@ function renderModal() {
     modalBody.innerHTML = html;
   }
   else if (activeModal === "quests") {
-    modalTitle.textContent = "⭐ Квесты и Ежедневная награда";
-    let html = `<div class="space-y-3">`;
+    if (!window._questTab) window._questTab = "quests";
+    modalTitle.textContent = "⭐ Прогресс, Альбом и Ачивки";
+    let html = `
+      <div class="flex gap-2">
+        <button onclick="window._questTab='quests';renderModal()" class="btn-pop flex-1 py-2 rounded-xl text-xs font-extrabold ${window._questTab === "quests" ? "bg-indigo-500 text-white" : "bg-white/10 text-slate-300"}">Квесты</button>
+        <button onclick="window._questTab='index';renderModal()" class="btn-pop flex-1 py-2 rounded-xl text-xs font-extrabold ${window._questTab === "index" ? "bg-indigo-500 text-white" : "bg-white/10 text-slate-300"}">📖 Альбом (${(state.discoveredPets || []).length}/${Object.keys(GameConfig.Pets).length})</button>
+        <button onclick="window._questTab='ach';renderModal()" class="btn-pop flex-1 py-2 rounded-xl text-xs font-extrabold ${window._questTab === "ach" ? "bg-indigo-500 text-white" : "bg-white/10 text-slate-300"}">🏆 Ачивки</button>
+      </div>`;
+    if (window._questTab === "index") {
+      const disc = state.discoveredPets || [];
+      const bonusPct = Math.floor(disc.length / 5) * 5;
+      html += `<div class="text-xs text-emerald-300 font-bold">Открыто видов: ${disc.length}/${Object.keys(GameConfig.Pets).length} • Бонус к монетам: +${bonusPct}%</div><div class="grid grid-cols-3 sm:grid-cols-4 gap-2">`;
+      for (const [pid, cfg] of Object.entries(GameConfig.Pets)) {
+        const has = disc.includes(pid);
+        html += `<div class="p-2 rounded-xl bg-white/5 border ${has ? "border-emerald-400/40" : "border-white/5 opacity-45"} flex flex-col items-center text-center gap-1">
+          <img src="${ASSETS.pets[cfg.Asset]}" class="w-12 h-12 object-contain ${has ? (cfg.isRainbow ? "rainbow-pet" : "") : "brightness-0 invert opacity-30"}" alt="${cfg.Name}" />
+          <div class="text-[10px] font-bold text-white leading-tight">${has ? cfg.Name : "???"}</div>
+          <div class="text-[9px]" style="color:${cfg.Color}">${cfg.Rarity}</div>
+        </div>`;
+      }
+      html += `</div>`;
+      modalBody.innerHTML = html;
+      return;
+    }
+    if (window._questTab === "ach") {
+      html += `<div class="space-y-2.5">`;
+      for (const a of ACHIEVEMENTS_CONFIG) {
+        const claimed = (state.achievementsClaimed || []).includes(a.id);
+        const cur = a.stat === "indexCount" ? (state.discoveredPets || []).length : ((state.stats && state.stats[a.stat]) || 0);
+        const ready = cur >= a.target;
+        html += `<div class="p-3.5 rounded-2xl bg-white/5 border ${ready ? "border-emerald-400/50" : "border-white/10"} flex items-center justify-between gap-3">
+          <div>
+            <div class="font-extrabold text-sm text-white">🏆 ${a.name}</div>
+            <div class="text-xs text-slate-300">${a.desc} (${Math.min(cur, a.target)}/${a.target})</div>
+          </div>
+          ${claimed ? `<span class="px-3 py-1 rounded-xl bg-white/10 text-slate-400 text-xs font-bold">Получено</span>` : ready ? `<button onclick="claimAchievement('${a.id}')" class="btn-pop px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">+${a.rewardGems} 💎</button>` : `<span class="text-xs text-amber-300 font-bold">+${a.rewardGems} 💎</span>`}
+        </div>`;
+      }
+      html += `</div>`;
+      modalBody.innerHTML = html;
+      return;
+    }
+    html += `<div class="space-y-3">`;
     state.quests.forEach((q, idx) => {
       const done = q.progress >= q.Target;
       const pct = Math.min(100, Math.round((q.progress / q.Target) * 100));
@@ -2070,8 +2285,60 @@ function renderModal() {
     modalBody.innerHTML = html;
   }
   else if (activeModal === "shop") {
-    modalTitle.textContent = "🚀 Улучшения и Бусты";
-    let html = `<div class="space-y-2.5">`;
+    if (!window._shopTab) window._shopTab = "upgrades";
+    modalTitle.textContent = "🚀 Магазин, Колесо и Домик";
+    let html = `
+      <div class="flex gap-2">
+        <button onclick="window._shopTab='upgrades';renderModal()" class="btn-pop flex-1 py-2 rounded-xl text-xs font-extrabold ${window._shopTab === "upgrades" ? "bg-indigo-500 text-white" : "bg-white/10 text-slate-300"}">Снаряжение</button>
+        <button onclick="window._shopTab='wheel';renderModal()" class="btn-pop flex-1 py-2 rounded-xl text-xs font-extrabold ${window._shopTab === "wheel" ? "bg-indigo-500 text-white" : "bg-white/10 text-slate-300"}">🎡 Колесо</button>
+        <button onclick="window._shopTab='house';renderModal()" class="btn-pop flex-1 py-2 rounded-xl text-xs font-extrabold ${window._shopTab === "house" ? "bg-indigo-500 text-white" : "bg-white/10 text-slate-300"}">🏠 Домик и Престиж</button>
+      </div>`;
+    if (window._shopTab === "wheel") {
+      const nowSec = Date.now() / 1000;
+      const freeCd = Math.max(0, Math.ceil((state.wheelLastSpinAt || 0) + 900 - nowSec));
+      html += `
+        <div class="p-5 rounded-2xl bg-gradient-to-br from-indigo-500/20 to-fuchsia-500/20 border border-fuchsia-400/30 text-center space-y-4">
+          <div class="text-6xl">🎡</div>
+          <div class="font-extrabold text-lg text-white">Колесо Фортуны</div>
+          <div class="text-xs text-slate-300">Выиграй гемы, вкусняшки, x2 буст или редкого Золотого Дракона!</div>
+          <div class="flex flex-col sm:flex-row gap-2 justify-center">
+            <button onclick="spinWheel(true)" class="btn-pop px-5 py-3 rounded-xl ${freeCd === 0 ? "bg-emerald-500 text-slate-950" : "bg-white/10 text-slate-400"} font-extrabold text-sm">${freeCd === 0 ? "Крутить бесплатно!" : `Бесплатно через ${Math.ceil(freeCd/60)}м`}</button>
+            <button onclick="spinWheel(false)" class="btn-pop px-5 py-3 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-sm">Крутить за 25 💎</button>
+          </div>
+        </div>`;
+      modalBody.innerHTML = html;
+      return;
+    }
+    if (window._shopTab === "house") {
+      const ascCost = 5 + (state.ascension || 0) * 5;
+      html += `<div class="space-y-2.5">
+        <div class="p-4 rounded-2xl bg-gradient-to-r from-fuchsia-500/20 to-purple-500/20 border border-fuchsia-400/30 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="font-extrabold text-base text-fuchsia-200">👑 Вознесение (Престиж #${state.ascension || 0})</div>
+            <div class="text-xs text-slate-200">Требует Rebirth ${ascCost}. Даёт +150% к монетам навсегда (питомцы и скины сохраняются!).</div>
+          </div>
+          <button onclick="doAscension()" class="btn-pop px-4 py-2.5 rounded-xl bg-fuchsia-400 text-slate-950 text-xs font-extrabold">Вознестись</button>
+        </div>`;
+      for (const h of HOUSE_ITEMS) {
+        const owned = (state.house || []).includes(h.id);
+        html += `<div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3"><span class="text-2xl">${h.emoji}</span><div><div class="font-extrabold text-sm text-white">${h.name}</div><div class="text-xs text-slate-300">${h.desc}</div></div></div>
+          ${owned ? `<span class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-bold">Построено</span>` : `<button onclick="buyHouseItem('${h.id}')" class="btn-pop px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold">${fmt(h.priceCoins)} 🪙</button>`}
+        </div>`;
+      }
+      html += `</div>`;
+      modalBody.innerHTML = html;
+      return;
+    }
+    html += `<div class="space-y-2.5">`;
+    for (const g of GEAR_CONFIG) {
+      const lvl = (state.gear && state.gear[g.key]) || 0;
+      const cost = Math.round(g.baseCost * Math.pow(2.2, lvl));
+      html += `<div class="p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-400/25 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3"><span class="text-2xl">${g.icon}</span><div><div class="font-extrabold text-sm text-white">${g.name} (Ур. ${lvl}/${g.maxLvl})</div><div class="text-xs text-slate-300">${g.desc}</div></div></div>
+        ${lvl >= g.maxLvl ? `<span class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-bold">Макс</span>` : `<button onclick="buyGear('${g.key}')" class="btn-pop px-3.5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-extrabold">${fmt(cost)} 🪙</button>`}
+      </div>`;
+    }
     for (const u of GameConfig.Upgrades) {
       const owned = !!state.passes[u.Key];
       html += `
@@ -2146,7 +2413,7 @@ function renderModal() {
                 </div>
                 <button onclick="leaveWifiRoom()" class="btn-pop px-3.5 py-2 rounded-xl bg-rose-500/80 text-white text-xs font-extrabold">Выйти</button>
               </div>
-              <div class="text-[11px] text-slate-400">Отправлено: ${fbSentCount} • Получено: ${fbRecvCount} • Версия: v4.0 (Firebase)</div>
+              <div class="text-[11px] text-slate-400">Отправлено: ${fbSentCount} • Получено: ${fbRecvCount} • Версия: v5.0 (Firebase)</div>
             </div>
           ` : `
             <div class="flex flex-col sm:flex-row gap-2">
@@ -2157,7 +2424,7 @@ function renderModal() {
               </div>
             </div>
           `}
-          ${onlineList.length ? `<div class="text-xs text-emerald-300 font-bold">Игроки в комнате: ${onlineList.map(p => `${p.username} (${GameConfig.Zones.find(z => z.Id === p.zone)?.Name || "Поляна"})`).join(", ")}</div>` : `<div class="text-[11px] text-slate-400">Версия клиента: v4.0 (Firebase)</div>`}
+          ${onlineList.length ? `<div class="text-xs text-emerald-300 font-bold">Игроки в комнате: ${onlineList.map(p => `${p.username} (${GameConfig.Zones.find(z => z.Id === p.zone)?.Name || "Поляна"})`).join(", ")}</div>` : `<div class="text-[11px] text-slate-400">Версия клиента: v5.0 (Firebase)</div>`}
         </div>
 
         <details class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
@@ -2168,6 +2435,41 @@ function renderModal() {
           </div>
         </details>
       </div>`;
+  }
+  else if (activeModal === "games") {
+    modalTitle.textContent = "🎮 Мини-игры";
+    if (!window._activeGame) {
+      modalBody.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button onclick="startMiniGame('ttt_bot')" class="btn-pop p-4 rounded-2xl bg-indigo-500/15 hover:bg-indigo-500/30 border border-indigo-400/30 text-left space-y-1">
+            <div class="font-extrabold text-base text-white">❌⭕ Крестики-нолики (Бот)</div>
+            <div class="text-xs text-slate-300">Сыграй против умного бота • Награда: +10 💎</div>
+          </button>
+          <button onclick="startMiniGame('ttt_online')" class="btn-pop p-4 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-400/30 text-left space-y-1">
+            <div class="font-extrabold text-base text-emerald-200">❌⭕ Крестики-нолики (Онлайн)</div>
+            <div class="text-xs text-slate-300">Дуэль 1 на 1 с другом в комнате! • Награда: +20 💎</div>
+          </button>
+          <button onclick="startMiniGame('catcher')" class="btn-pop p-4 rounded-2xl bg-amber-500/15 hover:bg-amber-500/30 border border-amber-400/30 text-left space-y-1">
+            <div class="font-extrabold text-base text-amber-200">🧺 Ловец сокровищ</div>
+            <div class="text-xs text-slate-300">Лови монеты и гемы, уворачивайся от бомб (25с)</div>
+          </button>
+          <button onclick="startMiniGame('obby')" class="btn-pop p-4 rounded-2xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/30 text-left space-y-1">
+            <div class="font-extrabold text-base text-rose-200">🔥 Прыжки через лазеры</div>
+            <div class="text-xs text-slate-300">Перепрыгивай волны лазеров 20 секунд!</div>
+          </button>
+          <button onclick="startMiniGame('memory')" class="btn-pop p-4 rounded-2xl bg-fuchsia-500/15 hover:bg-fuchsia-500/30 border border-fuchsia-400/30 text-left space-y-1">
+            <div class="font-extrabold text-base text-fuchsia-200">🃏 Найди пару</div>
+            <div class="text-xs text-slate-300">Найди все пары питомцев • Награда: +15 💎 и 2 🍬</div>
+          </button>
+          <button onclick="startMiniGame('rhythm')" class="btn-pop p-4 rounded-2xl bg-cyan-500/15 hover:bg-cyan-500/30 border border-cyan-400/30 text-left space-y-1">
+            <div class="font-extrabold text-base text-cyan-200">🎯 Ритм-удар</div>
+            <div class="text-xs text-slate-300">Нажми точно в момент схождения кольца!</div>
+          </button>
+        </div>
+        <button onclick="startStarRace()" class="btn-pop w-full p-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-sm">🏁 Запустить Звёздную гонку на поляне (30с)</button>`;
+    } else {
+      renderActiveMiniGame();
+    }
   }
   else if (activeModal === "chat") {
     modalTitle.textContent = "💬 Чат и События";
@@ -2278,8 +2580,11 @@ window.buyEgg = (eggId, count) => {
   for (let i = 0; i < count; i++) {
     const pid = rollEggPet(egg);
     state.inventory.pets.push(pid);
+    if (!state.discoveredPets) state.discoveredPets = [];
+    if (!state.discoveredPets.includes(pid)) state.discoveredPets.push(pid);
     hatched.push(pid);
   }
+  if (state.stats) state.stats.eggsHatched = (state.stats.eggsHatched || 0) + count;
   addQuestProgress("HatchEggs", count);
   SFX.hatch(); saveState(); updateHUD();
 
@@ -2343,6 +2648,9 @@ window.mergePet = (pid) => {
     eqCount--;
   }
   state.inventory.pets.push(nextId);
+  if (!state.discoveredPets) state.discoveredPets = [];
+  if (!state.discoveredPets.includes(nextId)) state.discoveredPets.push(nextId);
+  if (state.stats) state.stats.mergesDone = (state.stats.mergesDone || 0) + 1;
   const newCfg = GameConfig.Pets[nextId];
   SFX.hatch();
   saveState();
@@ -2591,6 +2899,435 @@ document.getElementById("btnMute").addEventListener("click", () => {
   document.getElementById("btnMute").textContent = state.muted ? "🔇" : "🔊";
   saveState();
 });
+
+// ===================== NEW v5.0 HANDLERS & MINI-GAMES =====================
+window.upgradePetLevel = (pid) => {
+  if (state.treats < 1) { SFX.error(); showToast("Нужна 1 Вкусняшка 🍬!", "warn"); return; }
+  if (!state.petLevels) state.petLevels = {};
+  const cur = state.petLevels[pid] || 1;
+  if (cur >= 50) { showToast("Максимальный уровень 50!", "info"); return; }
+  state.treats -= 1;
+  state.petLevels[pid] = cur + 1;
+  SFX.care(); saveState(); updateHUD(); renderModal();
+  showToast(`⬆️ ${GameConfig.Pets[pid].Name} теперь Ур. ${cur + 1}!`, "good");
+};
+
+window.buyOrEquipTrail = (id) => {
+  const t = TRAILS_CONFIG.find(x => x.id === id);
+  if (!t) return;
+  if (!state.trails) state.trails = ["none"];
+  if (!state.trails.includes(id)) {
+    if (state.gems < t.priceGems) { SFX.error(); showToast("Недостаточно гемов!", "warn"); return; }
+    state.gems -= t.priceGems;
+    state.trails.push(id);
+    SFX.buy();
+  }
+  state.equippedTrail = id;
+  saveState(); updateHUD(); renderModal();
+};
+
+window.buyGear = (key) => {
+  const g = GEAR_CONFIG.find(x => x.key === key);
+  if (!g) return;
+  if (!state.gear) state.gear = { boots: 0, magnet: 0, pickaxe: 0 };
+  const lvl = state.gear[key] || 0;
+  if (lvl >= g.maxLvl) return;
+  const cost = Math.round(g.baseCost * Math.pow(2.2, lvl));
+  if (state.coins < cost) { SFX.error(); showToast("Недостаточно монет!", "warn"); return; }
+  state.coins -= cost;
+  state.gear[key] = lvl + 1;
+  SFX.hatch(); saveState(); updateHUD(); renderModal();
+  showToast(`${g.icon} ${g.name} улучшены до Ур. ${lvl + 1}!`, "good");
+};
+
+window.buyHouseItem = (id) => {
+  const h = HOUSE_ITEMS.find(x => x.id === id);
+  if (!h) return;
+  if (!state.house) state.house = [];
+  if (state.house.includes(id)) return;
+  if (state.coins < h.priceCoins) { SFX.error(); showToast("Недостаточно монет!", "warn"); return; }
+  state.coins -= h.priceCoins;
+  state.house.push(id);
+  SFX.hatch(); saveState(); updateHUD(); renderModal();
+  showToast(`🏠 Построено: ${h.name}!`, "gold");
+};
+
+window.doAscension = () => {
+  const reqRebirth = 5 + (state.ascension || 0) * 5;
+  if (state.rebirth < reqRebirth) { SFX.error(); showToast(`Нужен Rebirth #${reqRebirth}!`, "warn"); return; }
+  state.ascension = (state.ascension || 0) + 1;
+  state.coins = 500;
+  state.rebirth = 0;
+  SFX.hatch(); saveState(); updateHUD(); renderModal();
+  showToast(`👑 Вознесение #${state.ascension}! Множитель монет резко вырос!`, "gold");
+  try { confetti({ particleCount: 100, spread: 90, origin: { y: 0.5 } }); } catch (e) {}
+};
+
+window.claimAchievement = (id) => {
+  const a = ACHIEVEMENTS_CONFIG.find(x => x.id === id);
+  if (!a) return;
+  if (!state.achievementsClaimed) state.achievementsClaimed = [];
+  if (state.achievementsClaimed.includes(id)) return;
+  state.achievementsClaimed.push(id);
+  state.gems += a.rewardGems;
+  SFX.hatch(); saveState(); updateHUD(); renderModal();
+  showToast(`🏆 Ачивка «${a.name}»! +${a.rewardGems} 💎`, "gold");
+};
+
+window.spinWheel = (isFree) => {
+  const nowSec = Date.now() / 1000;
+  if (isFree) {
+    if ((state.wheelLastSpinAt || 0) + 900 > nowSec) { SFX.error(); showToast("Бесплатный спин ещё перезаряжается!", "warn"); return; }
+    state.wheelLastSpinAt = nowSec;
+  } else {
+    if (state.gems < 25) { SFX.error(); showToast("Нужно 25 💎!", "warn"); return; }
+    state.gems -= 25;
+  }
+  const r = Math.random();
+  let msg = "";
+  if (r < 0.08) {
+    state.inventory.pets.push("Gold_LegendaryDragon");
+    if (!state.discoveredPets.includes("Gold_LegendaryDragon")) state.discoveredPets.push("Gold_LegendaryDragon");
+    msg = "🐉 ДЖЕКПОТ! Золотой Дракон!";
+    try { confetti({ particleCount: 100, spread: 90, origin: { y: 0.5 } }); } catch (e) {}
+  } else if (r < 0.30) {
+    state.gems += 40;
+    msg = "💎 Выиграно +40 Гемов!";
+  } else if (r < 0.55) {
+    state.treats += 4;
+    msg = "🍬 Выиграно +4 Вкусняшки!";
+  } else if (r < 0.80) {
+    state.boostExpiresAt = Math.max(nowSec, state.boostExpiresAt) + 1800;
+    msg = "⚡ Буст x2 Монеты на 30 минут!";
+  } else {
+    const c = Math.round(1500 * getTotalCoinsMultiplier());
+    state.coins += c;
+    msg = `🪙 Выиграно +${fmt(c)} Монет!`;
+  }
+  SFX.hatch(); saveState(); updateHUD(); renderModal();
+  showToast("🎡 " + msg, "gold");
+};
+
+// ===================== MINI-GAMES ENGINE =====================
+let miniGameLoopId = null;
+function stopMiniGameLoop() {
+  if (miniGameLoopId) { cancelAnimationFrame(miniGameLoopId); miniGameLoopId = null; }
+}
+
+// Intercept modal close to stop active mini-game loop cleanly
+const origCloseModal = closeModal;
+closeModal = function() {
+  stopMiniGameLoop();
+  window._activeGame = null;
+  origCloseModal();
+};
+
+let tttLocal = { board: Array(9).fill(""), turn: "X", over: false, msg: "Ваш ход (❌)" };
+let tttOnline = null;
+let memState = null;
+
+function applyRemoteTTT(d) {
+  tttOnline = d || null;
+  if (activeModal === "games" && window._activeGame === "ttt_online") renderActiveMiniGame();
+}
+function applyRemoteRace(d) {
+  if (d && d.startedAt && Date.now() - d.startedAt < 32000) {
+    spawnMeteorShower(false);
+    showToast(`🏁 ${d.by || "Друг"} запустил Звёздную гонку на 30с!`, "gold");
+  }
+}
+
+window.startStarRace = () => {
+  spawnMeteorShower(true);
+  if (p2pRoomCode) {
+    fetch(`${FB_DB_URL}/rooms/${p2pRoomCode}/race.json`, {
+      method: "PUT", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ by: currentAccount, startedAt: Date.now() }),
+    }).catch(() => {});
+  }
+  closeModal();
+};
+
+window.startMiniGame = (type) => {
+  stopMiniGameLoop();
+  window._activeGame = type;
+  if (type === "ttt_bot") {
+    tttLocal = { board: Array(9).fill(""), turn: "X", over: false, msg: "Ваш ход (❌)" };
+  } else if (type === "memory") {
+    const species = BASE_PET_SPECIES.slice(0, 6);
+    const deck = [...species, ...species].sort(() => Math.random() - 0.5).map((id, i) => ({ i, id, open: false, matched: false }));
+    memState = { deck, picked: [], lock: false, moves: 0 };
+  }
+  renderActiveMiniGame();
+};
+
+window.exitMiniGame = () => {
+  stopMiniGameLoop();
+  window._activeGame = null;
+  renderModal();
+};
+
+function checkTTTWinner(b) {
+  const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  for (const [a,c,d] of lines) {
+    if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+  }
+  return b.every(x => x) ? "DRAW" : null;
+}
+
+window.tttBotMove = (idx) => {
+  if (tttLocal.over || tttLocal.board[idx]) return;
+  tttLocal.board[idx] = "X";
+  let w = checkTTTWinner(tttLocal.board);
+  if (!w) {
+    const empty = tttLocal.board.map((v, i) => v ? -1 : i).filter(i => i >= 0);
+    if (empty.length) {
+      const botIdx = empty[Math.floor(Math.random() * empty.length)];
+      tttLocal.board[botIdx] = "O";
+    }
+    w = checkTTTWinner(tttLocal.board);
+  }
+  if (w === "X") {
+    tttLocal.over = true; tttLocal.msg = "🎉 Вы победили! +10 💎";
+    state.gems += 10; if (state.stats) state.stats.gamesWon = (state.stats.gamesWon || 0) + 1;
+    SFX.hatch(); saveState(); updateHUD();
+  } else if (w === "O") {
+    tttLocal.over = true; tttLocal.msg = "🤖 Бот победил! Попробуйте снова"; SFX.error();
+  } else if (w === "DRAW") {
+    tttLocal.over = true; tttLocal.msg = "🤝 Ничья! +3 💎";
+    state.gems += 3; SFX.care(); saveState(); updateHUD();
+  }
+  renderActiveMiniGame();
+};
+
+window.tttOnlineJoinOrReset = (forceNew = false) => {
+  if (!p2pRoomCode) { showToast("Сначала зайдите в онлайн-комнату!", "warn"); return; }
+  let next = tttOnline && !forceNew ? { ...tttOnline } : { board: Array(9).fill(""), turn: "X", pX: currentAccount, pO: "", winner: "", ts: Date.now() };
+  if (!forceNew && next.pX && next.pX !== currentAccount && !next.pO) next.pO = currentAccount;
+  next.ts = Date.now();
+  tttOnline = next;
+  fetch(`${FB_DB_URL}/rooms/${p2pRoomCode}/ttt.json`, {
+    method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(next),
+  }).catch(() => {});
+  renderActiveMiniGame();
+};
+
+window.tttOnlineMove = (idx) => {
+  if (!p2pRoomCode || !tttOnline || tttOnline.winner) return;
+  const myMark = tttOnline.pX === currentAccount ? "X" : (tttOnline.pO === currentAccount ? "O" : "");
+  if (!myMark || tttOnline.turn !== myMark || tttOnline.board[idx]) return;
+  const b = [...tttOnline.board];
+  b[idx] = myMark;
+  const w = checkTTTWinner(b) || "";
+  const next = { ...tttOnline, board: b, turn: myMark === "X" ? "O" : "X", winner: w, ts: Date.now() };
+  if (w === myMark) {
+    state.gems += 20; if (state.stats) state.stats.gamesWon = (state.stats.gamesWon || 0) + 1;
+    SFX.hatch(); saveState(); updateHUD();
+    showToast("🏆 Победа в Крестиках-ноликах! +20 💎", "gold");
+  }
+  tttOnline = next;
+  fetch(`${FB_DB_URL}/rooms/${p2pRoomCode}/ttt.json`, {
+    method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(next),
+  }).catch(() => {});
+  renderActiveMiniGame();
+};
+
+window.memPick = (idx) => {
+  if (!memState || memState.lock) return;
+  const c = memState.deck[idx];
+  if (c.open || c.matched) return;
+  c.open = true;
+  memState.picked.push(idx);
+  renderActiveMiniGame();
+  if (memState.picked.length === 2) {
+    memState.lock = true;
+    memState.moves += 1;
+    const [i1, i2] = memState.picked;
+    if (memState.deck[i1].id === memState.deck[i2].id) {
+      memState.deck[i1].matched = true;
+      memState.deck[i2].matched = true;
+      memState.picked = []; memState.lock = false;
+      SFX.care();
+      if (memState.deck.every(x => x.matched)) {
+        state.gems += 15; state.treats += 2;
+        if (state.stats) state.stats.gamesWon = (state.stats.gamesWon || 0) + 1;
+        SFX.hatch(); saveState(); updateHUD();
+        showToast("🃏 Все пары найдены! +15 💎 +2 🍬", "gold");
+      }
+      renderActiveMiniGame();
+    } else {
+      setTimeout(() => {
+        if (!memState) return;
+        memState.deck[i1].open = false; memState.deck[i2].open = false;
+        memState.picked = []; memState.lock = false;
+        renderActiveMiniGame();
+      }, 650);
+    }
+  }
+};
+
+function renderActiveMiniGame() {
+  const g = window._activeGame;
+  const backBtn = `<button onclick="exitMiniGame()" class="btn-pop px-3 py-1.5 rounded-xl bg-white/10 text-xs font-bold text-slate-200">← Назад к играм</button>`;
+  if (g === "ttt_bot") {
+    modalBody.innerHTML = `<div class="space-y-4 text-center">
+      <div class="flex justify-between items-center">${backBtn}<button onclick="startMiniGame('ttt_bot')" class="btn-pop px-3 py-1.5 rounded-xl bg-indigo-500 text-xs font-bold text-white">Заново</button></div>
+      <div class="font-extrabold text-base text-white">${tttLocal.msg}</div>
+      <div class="grid grid-cols-3 gap-2 max-w-[260px] mx-auto">
+        ${tttLocal.board.map((v, i) => `<button onclick="tttBotMove(${i})" class="btn-pop h-20 rounded-2xl bg-white/10 hover:bg-white/20 text-3xl font-black flex items-center justify-center">${v === "X" ? "❌" : v === "O" ? "⭕" : ""}</button>`).join("")}
+      </div>
+    </div>`;
+  } else if (g === "ttt_online") {
+    if (!p2pRoomCode) {
+      modalBody.innerHTML = `<div class="space-y-3 text-center">${backBtn}<div class="text-sm text-amber-300 font-bold">Для игры вдвоём сначала создайте или войдите в онлайн-комнату в меню 🌐!</div></div>`;
+      return;
+    }
+    const t = tttOnline;
+    const statusTxt = !t ? "Нажмите «Начать матч»" : t.winner ? (t.winner === "DRAW" ? "🤝 Ничья!" : `🏆 Победил ${t.winner === "X" ? t.pX : t.pO}!`) : (!t.pO ? `Ждём второго игрока... (❌ ${t.pX})` : `Ход: ${t.turn === "X" ? "❌ " + t.pX : "⭕ " + t.pO}`);
+    modalBody.innerHTML = `<div class="space-y-4 text-center">
+      <div class="flex justify-between items-center">${backBtn}<button onclick="tttOnlineJoinOrReset(true)" class="btn-pop px-3 py-1.5 rounded-xl bg-rose-500 text-xs font-bold text-white">Новая партия</button></div>
+      <div class="font-extrabold text-sm text-emerald-300">${statusTxt}</div>
+      ${!t || (!t.pO && t.pX !== currentAccount) ? `<button onclick="tttOnlineJoinOrReset(false)" class="btn-pop px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm">${!t ? "Начать матч (❌)" : "Присоединиться (⭕)"}</button>` : ""}
+      ${t ? `<div class="grid grid-cols-3 gap-2 max-w-[260px] mx-auto">
+        ${t.board.map((v, i) => `<button onclick="tttOnlineMove(${i})" class="btn-pop h-20 rounded-2xl bg-white/10 hover:bg-white/20 text-3xl font-black flex items-center justify-center">${v === "X" ? "❌" : v === "O" ? "⭕" : ""}</button>`).join("")}
+      </div>` : ""}
+    </div>`;
+  } else if (g === "memory") {
+    modalBody.innerHTML = `<div class="space-y-3 text-center">
+      <div class="flex justify-between items-center">${backBtn}<span class="text-xs font-bold text-slate-300">Ходов: ${memState.moves}</span></div>
+      <div class="grid grid-cols-4 gap-2 max-w-sm mx-auto">
+        ${memState.deck.map((c, idx) => {
+          const cfg = GameConfig.Pets[c.id];
+          const show = c.open || c.matched;
+          return `<button onclick="memPick(${idx})" class="btn-pop h-20 rounded-2xl ${c.matched ? "bg-emerald-500/20 border-emerald-400/50" : "bg-white/10 border-white/15"} border flex items-center justify-center p-2">
+            ${show ? `<img src="${ASSETS.pets[cfg.Asset]}" class="w-12 h-12 object-contain" alt="pet" />` : `<span class="text-2xl">❓</span>`}
+          </button>`;
+        }).join("")}
+      </div>
+    </div>`;
+  } else if (g === "catcher" || g === "obby" || g === "rhythm") {
+    modalBody.innerHTML = `<div class="space-y-3 text-center">
+      <div class="flex justify-between items-center">${backBtn}<span id="mgHud" class="text-xs font-extrabold text-amber-300">Игра...</span></div>
+      <canvas id="mgCanvas" width="460" height="300" class="w-full max-w-md mx-auto rounded-2xl bg-slate-900 border border-white/15 touch-none"></canvas>
+      <div id="mgHint" class="text-xs text-slate-300"></div>
+    </div>`;
+    runCanvasMiniGame(g);
+  }
+}
+
+function runCanvasMiniGame(mode) {
+  const mc = document.getElementById("mgCanvas");
+  const hud = document.getElementById("mgHud");
+  const hint = document.getElementById("mgHint");
+  if (!mc) return;
+  const mctx = mc.getContext("2d");
+  const W = mc.width, H = mc.height;
+  let start = performance.now();
+
+  if (mode === "catcher") {
+    hint.textContent = "Водите пальцем/мышкой по полю, чтобы ловить 💎 и 🪙, избегайте 💣!";
+    let bx = W / 2, score = 0, items = [], lastSpawn = 0;
+    mc.onpointermove = (e) => { const r = mc.getBoundingClientRect(); bx = ((e.clientX - r.left) / r.width) * W; };
+    mc.onpointerdown = mc.onpointermove;
+    const step = (now) => {
+      if (window._activeGame !== "catcher") return;
+      const rem = Math.max(0, 25 - (now - start) / 1000);
+      if (now - lastSpawn > 480) {
+        lastSpawn = now;
+        const r = Math.random();
+        items.push({ x: 25 + Math.random() * (W - 50), y: -20, v: 130 + Math.random() * 90, type: r < 0.25 ? "💣" : (r < 0.6 ? "💎" : "🪙") });
+      }
+      mctx.clearRect(0, 0, W, H);
+      mctx.fillStyle = "#38bdf8";
+      mctx.beginPath(); mctx.roundRect(bx - 36, H - 34, 72, 18, 9); mctx.fill();
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        it.y += it.v * 0.016;
+        mctx.font = "24px Inter, sans-serif"; mctx.textAlign = "center";
+        mctx.fillText(it.type, it.x, it.y);
+        if (it.y > H - 42 && it.y < H - 10 && Math.abs(it.x - bx) < 42) {
+          if (it.type === "💣") { score = Math.max(0, score - 5); SFX.error(); }
+          else { score += (it.type === "💎" ? 3 : 1); SFX.gather(); }
+          items.splice(i, 1);
+        } else if (it.y > H + 20) items.splice(i, 1);
+      }
+      hud.textContent = `Очки: ${score} • Время: ${rem.toFixed(1)}с`;
+      if (rem <= 0) {
+        const gemsWon = Math.max(2, Math.floor(score / 3));
+        state.gems += gemsWon; if (state.stats) state.stats.gamesWon = (state.stats.gamesWon || 0) + 1;
+        SFX.hatch(); saveState(); updateHUD();
+        showToast(`🧺 Итог: ${score} очков! +${gemsWon} 💎`, "gold");
+        exitMiniGame(); return;
+      }
+      miniGameLoopId = requestAnimationFrame(step);
+    };
+    miniGameLoopId = requestAnimationFrame(step);
+  } else if (mode === "obby") {
+    hint.textContent = "Нажимайте по экрану (или Пробел), чтобы прыгать через лазеры!";
+    let py = H - 40, vy = 0, hits = 0, lasers = [], lastL = 0;
+    const jump = () => { if (py >= H - 42) vy = -430; };
+    mc.onpointerdown = jump;
+    const step = (now) => {
+      if (window._activeGame !== "obby") return;
+      const rem = Math.max(0, 20 - (now - start) / 1000);
+      if (now - lastL > 1100) { lastL = now; lasers.push({ x: W + 20, v: 220 + Math.random() * 80 }); }
+      vy += 1200 * 0.016; py = Math.min(H - 40, py + vy * 0.016);
+      if (py >= H - 40) vy = 0;
+      mctx.clearRect(0, 0, W, H);
+      mctx.fillStyle = "#334155"; mctx.fillRect(0, H - 24, W, 24);
+      mctx.fillStyle = "#34d399"; mctx.beginPath(); mctx.arc(80, py, 16, 0, Math.PI * 2); mctx.fill();
+      for (let i = lasers.length - 1; i >= 0; i--) {
+        const l = lasers[i];
+        l.x -= l.v * 0.016;
+        mctx.fillStyle = "#f43f5e"; mctx.fillRect(l.x - 6, H - 56, 12, 32);
+        if (Math.abs(l.x - 80) < 18 && py > H - 62) { hits++; lasers.splice(i, 1); SFX.error(); }
+        else if (l.x < -20) lasers.splice(i, 1);
+      }
+      hud.textContent = `Время: ${rem.toFixed(1)}с • Задето: ${hits}`;
+      if (rem <= 0) {
+        const won = Math.max(4, 16 - hits * 3);
+        state.gems += won; if (state.stats) state.stats.gamesWon = (state.stats.gamesWon || 0) + 1;
+        SFX.hatch(); saveState(); updateHUD();
+        showToast(`🔥 Обби пройдено! +${won} 💎`, "gold");
+        exitMiniGame(); return;
+      }
+      miniGameLoopId = requestAnimationFrame(step);
+    };
+    miniGameLoopId = requestAnimationFrame(step);
+  } else if (mode === "rhythm") {
+    hint.textContent = "Тапайте по кристаллу, когда белое кольцо совпадёт с зелёным!";
+    let round = 1, score = 0, ringR = 110;
+    mc.onpointerdown = () => {
+      const diff = Math.abs(ringR - 36);
+      if (diff < 14) { score += 3; SFX.hatch(); }
+      else if (diff < 28) { score += 1; SFX.gather(); }
+      else SFX.error();
+      round++; ringR = 115;
+    };
+    const step = () => {
+      if (window._activeGame !== "rhythm") return;
+      ringR -= 1.65;
+      if (ringR < 15) { round++; ringR = 115; }
+      mctx.clearRect(0, 0, W, H);
+      mctx.strokeStyle = "#34d399"; mctx.lineWidth = 5;
+      mctx.beginPath(); mctx.arc(W / 2, H / 2, 36, 0, Math.PI * 2); mctx.stroke();
+      mctx.strokeStyle = "#ffffff"; mctx.lineWidth = 3;
+      mctx.beginPath(); mctx.arc(W / 2, H / 2, ringR, 0, Math.PI * 2); mctx.stroke();
+      mctx.font = "34px Inter, sans-serif"; mctx.textAlign = "center"; mctx.textBaseline = "middle";
+      mctx.fillText("💎", W / 2, H / 2);
+      hud.textContent = `Раунд: ${Math.min(8, round)}/8 • Очки: ${score}`;
+      if (round > 8) {
+        const won = Math.max(3, score);
+        state.gems += won; if (state.stats) state.stats.gamesWon = (state.stats.gamesWon || 0) + 1;
+        SFX.hatch(); saveState(); updateHUD();
+        showToast(`🎯 Ритм-удар завершён! +${won} 💎`, "gold");
+        exitMiniGame(); return;
+      }
+      miniGameLoopId = requestAnimationFrame(step);
+    };
+    miniGameLoopId = requestAnimationFrame(step);
+  }
+}
 
 // ===================== INIT =====================
 window.onload = async () => {
